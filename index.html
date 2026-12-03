@@ -1,0 +1,3553 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark light" />
+<link rel="icon" type="image/png" href="assets/icon-h.png" />
+<link rel="apple-touch-icon" href="assets/icon-h.png" />
+<meta name="theme-color" content="#2a0a52" />
+<!-- Cài app về máy (PWA): manifest + cờ standalone cho Android Chrome và iPhone/iPad -->
+<link rel="manifest" href="assets/manifest.json" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="HannahEdit V2" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>HannahEdit V2 — Máy Nhắc Chữ Quay Video</title>
+<meta name="description" content="Quay dễ – Edit đẹp – Sáng tạo mỗi ngày. Máy nhắc chữ quay video: dán kịch bản, chữ chạy trên camera, quay xong tải về, edit tuỳ chọn." />
+<!-- Open Graph: ảnh xem trước khi chia sẻ link qua Zalo / Facebook -->
+<meta property="og:title" content="HannahEdit V2 — Máy Nhắc Chữ Quay Video" />
+<meta property="og:description" content="Quay dễ – Edit đẹp – Sáng tạo mỗi ngày. Máy nhắc chữ quay video: dán kịch bản, chữ chạy trên camera, quay xong tải về, edit tuỳ chọn." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://may-nhac-chu-quay-video.vercel.app/" />
+<meta property="og:image" content="https://may-nhac-chu-quay-video.vercel.app/og-image.jpg" />
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="HannahEdit V2 — Máy Nhắc Chữ Quay Video" />
+<meta name="twitter:description" content="Quay dễ – Edit đẹp – Sáng tạo mỗi ngày. Máy nhắc chữ quay video: dán kịch bản, chữ chạy trên camera, quay xong tải về, edit tuỳ chọn." />
+<meta name="twitter:image" content="https://may-nhac-chu-quay-video.vercel.app/og-image.jpg" />
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#130a15;
+    --panel:#1e1222;
+    --panel-2:#291a30;
+    --panel-3:#37223f;
+    --line:#422e4d;
+    --text:#f8f2f5;
+    --muted:#bfa9c2;
+    --faint:#8a738f;
+    --accent:#e2ac3c; /* Hannah gold */
+    --accent-ink:#2a1700;
+    --red:#ff3b4e;
+    --amber:#ffb020;
+    --radius:14px;
+    --stage-bg:#000;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      color-scheme: light;
+      --bg:#f7f2f5;
+      --panel:#ffffff;
+      --panel-2:#fbf6f9;
+      --panel-3:#f1e6ee;
+      --line:#e4d2df;
+      --text:#221324;
+      --muted:#6f5a72;
+      --faint:#9c879f;
+      --accent:#a8741a;
+      --accent-ink:#ffffff;
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    font-size:16px;
+  }
+  button,[role="button"],select,input:not([type="checkbox"]){min-height:36px}
+  button{font-family:inherit;cursor:pointer}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .app{max-width:1180px;margin:0 auto;padding:6px 12px 28px;display:flex;flex-direction:column;gap:8px}
+
+  /* ---------- top status strip ---------- */
+  .topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;
+    background:var(--panel);border:1px solid var(--line);
+    padding:7px 12px;border-radius:999px;font-size:14px;color:var(--muted);font-weight:600;
+  }
+  .chip .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+  .chip.on .dot{background:var(--accent)}
+  .chip.rec{color:#fff;background:var(--red);border-color:var(--red)}
+  .chip.rec .dot{background:#fff;animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:.25}}
+  @media (prefers-reduced-motion: reduce){.chip.rec .dot{animation:none}}
+  .topbar .spacer{flex:1}
+  .ghost-btn{
+    background:var(--panel);border:1px solid var(--line);color:var(--text);
+    border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .ghost-btn:active{transform:scale(.97)}
+
+  /* ---------- main tabs: work vs guide ---------- */
+  .tabbar{
+    position:sticky;top:6px;z-index:40;display:flex;gap:6px;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;
+    box-shadow:0 6px 20px rgba(0,0,0,.18);
+  }
+  .tab-btn{
+    flex:1;border:none;background:transparent;color:var(--muted);border-radius:9px;
+    font-size:16px;font-weight:800;padding:9px 8px;min-height:44px;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .tab-btn svg{width:19px;height:19px;flex:none}
+  .tab-btn.sel{background:var(--accent);color:var(--accent-ink)}
+  @media (prefers-color-scheme: light){.tab-btn.sel{color:#fff}}
+  .tab-btn:active{transform:scale(.98)}
+
+  /* ---------- guide view ---------- */
+  .guide-wrap{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  .guide-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .guide-card h2{margin:0 0 6px;font-size:20px}
+  .guide-card h3{margin:16px 0 6px;font-size:17px}
+  .guide-card h3:first-of-type{margin-top:4px}
+  .guide-card p,.guide-card li{font-size:16.5px;line-height:1.7;color:var(--muted)}
+  .guide-card b{color:var(--text)}
+  .guide-card ol,.guide-card ul{margin:6px 0 0;padding-left:20px}
+  .guide-card li{margin:5px 0}
+  .guide-steps{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+  .gstep{display:flex;gap:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .gstep .gn{width:30px;height:30px;flex:none;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:900;font-size:14px}
+  @media (prefers-color-scheme: light){.gstep .gn{color:#fff}}
+  .gstep p{margin:2px 0 0}
+  .gstep b.t{display:block;font-size:17px;color:var(--text)}
+  .faq{border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+  .faq:first-of-type{border-top:none;padding-top:0;margin-top:4px}
+  .faq p{margin:4px 0 0}
+  .guide-cta{width:100%;min-height:54px;font-size:17px}
+  .faq b{font-size:16.5px}
+
+  /* ---------- cài app: nút nhỏ gọn + panel hướng dẫn xổ ra khi bấm ----------
+     Mặc định chỉ hiện MỘT nút nhỏ “↓ Cài app” ở đầu trang, không chiếm
+     diện tích màn hình quay. Bấm nút mới xổ panel hướng dẫn ngay bên dưới
+     (hoặc gọi thẳng hộp thoại cài của máy trên Android Chrome). */
+  .install-zone{display:flex;flex-direction:column;gap:8px}
+  .install-bar{display:flex;align-items:center;gap:9px;padding:2px 2px 0}
+  .install-bar .inst-mini{width:30px;height:30px;border-radius:8px;flex:none}
+  .install-bar .inst-bar-text{flex:1;min-width:0;font-size:14.5px;font-weight:600;color:var(--muted)}
+  .install-btn{
+    flex:none;display:inline-flex;align-items:center;gap:6px;
+    background:var(--accent);color:var(--accent-ink);border:none;border-radius:999px;
+    padding:8px 16px;min-height:40px;font-size:15.5px;font-weight:800;letter-spacing:.2px;
+    box-shadow:0 3px 10px rgba(0,0,0,.18);
+  }
+  @media (prefers-color-scheme: light){.install-btn{color:#fff}}
+  .install-btn:active{transform:scale(.97)}
+  .install-panel{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;
+  }
+  .install-panel p{margin:0;font-size:15px;line-height:1.6;color:var(--muted)}
+  .install-panel p b{color:var(--text)}
+  .install-panel .inst-close{margin-top:10px;min-height:44px}
+  .inst-steps{margin:10px 0 0;padding-left:20px;font-size:15px;line-height:1.65;color:var(--muted)}
+  .inst-steps li{margin:4px 0}
+  .inst-steps b{color:var(--text)}
+  .inst-done{display:inline-flex;align-items:center;gap:7px;font-weight:800;color:var(--accent);font-size:14.5px;margin:0}
+  @media (prefers-color-scheme: light){.inst-done{color:#7c5410}}
+
+  /* ---------- touch & small-screen comfort ---------- */
+  @media (pointer:coarse){
+    .mini-btn,.ghost-btn{min-height:44px}
+    .seg button{min-height:42px}
+    .icon-btn{width:44px;height:44px}
+    input[type="range"]{height:36px}
+  }
+  @media (max-width:560px){
+    .app{padding:8px 8px 24px}
+    .transport .row{flex-wrap:wrap}
+    .time-read{min-width:44px}
+    .toggles{grid-template-columns:1fr}
+    .tab-btn{font-size:16px}
+  }
+
+  /* ---------- stage ---------- */
+  .stage{
+    position:relative;background:var(--stage-bg);border-radius:18px;overflow:hidden;
+    aspect-ratio:9/16;max-height:min(72vh,760px);margin:0 auto;width:100%;max-width:430px;
+    border:1px solid var(--line);
+  }
+  .stage.wide{aspect-ratio:16/9;max-width:660px}
+  /* khung 16:9 thấp: thu gọn màn hình chờ camera để không đụng hàng nút ở góc trên */
+  .stage.wide .nocam{gap:7px;padding:42px 16px 12px;justify-content:flex-start}
+  .stage.wide .nocam h2{font-size:17px}
+  .stage.wide .nocam p{font-size:13.5px;line-height:1.5}
+  .stage.wide .nocam .btn-primary{min-height:44px;padding:10px 18px;font-size:15.5px}
+  .stage canvas.cam-canvas{position:absolute;inset:0;width:100%;height:100%;background:#000}
+
+  /* ---------- aspect-ratio picker (big tap targets) ---------- */
+  .ratio-bar{margin-bottom:10px}
+  .ratio-label{display:block;font-size:15.5px;font-weight:800;margin-bottom:7px}
+  .ratio-btns{display:flex;gap:8px}
+  .ratio-btn{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    background:var(--panel);border:2px solid var(--line);border-radius:14px;
+    padding:10px 8px;min-height:64px;color:var(--text);
+  }
+  .ratio-btn b{font-size:22px;line-height:1.1}
+  .ratio-btn span{font-size:14.5px;color:var(--muted);font-weight:700}
+  .ratio-btn.sel{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 13%, var(--panel))}
+  .ratio-btn.sel span{color:var(--text)}
+  .ratio-btn:disabled{opacity:.45}
+  .ratio-btn:active{transform:scale(.98)}
+  @media (min-width:860px){
+    .layout{display:grid;grid-template-columns:minmax(0,430px) 1fr;gap:16px;align-items:start}
+    .stage{max-width:none}
+  }
+  .stage video.cam{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;
+  }
+  .stage video.cam.mirrored{transform:scaleX(-1)}
+  .stage .nocam{
+    position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;
+    text-align:center;padding:24px;color:#dcc9e0;background:
+      radial-gradient(120% 90% at 50% 0%, #40203c 0%, #150a18 62%);
+  }
+  .stage .nocam h2{margin:0;font-size:20px;color:#fff}
+  .stage .nocam p{margin:0;font-size:15.5px;line-height:1.6;max-width:320px;color:#bfa9c2}
+  .btn-primary{
+    background:var(--accent);color:var(--accent-ink);border:none;font-weight:800;
+    border-radius:12px;padding:13px 20px;font-size:16.5px;min-height:50px;
+  }
+  @media (prefers-color-scheme: light){ .btn-primary{color:#fff} }
+  .btn-primary:active{transform:scale(.97)}
+
+  /* teleprompter layer — DOM overlay only, never part of the recorded stream */
+  .prompter{
+    position:absolute;left:0;right:0;pointer-events:none;z-index:3;
+    display:flex;flex-direction:column;
+  }
+  .prompter.pos-top{top:0;height:52%}
+  .prompter.pos-center{top:24%;height:52%}
+  .prompter.pos-bottom{bottom:0;height:52%;top:auto}
+  .prompter .shade{position:absolute;inset:0;background:#000}
+  .prompter .scrollbox{
+    position:relative;flex:1;overflow:hidden;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);
+            mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);
+  }
+  .prompter .track{
+    padding:46% 22px 60%;
+    font-weight:700;line-height:1.5;text-align:center;white-space:pre-wrap;word-break:break-word;
+    text-shadow:0 2px 10px rgba(0,0,0,.55);
+    will-change:transform;
+  }
+  .prompter .track.flip{transform:scaleX(-1)}
+  .guide{
+    position:absolute;left:10px;right:10px;top:50%;height:0;z-index:4;pointer-events:none;
+  }
+  .guide::before,.guide::after{
+    content:"";position:absolute;top:-1px;width:26%;height:2px;background:var(--accent);opacity:.85;border-radius:2px;
+  }
+  .guide::before{left:0}.guide::after{right:0}
+  .guide .chev{position:absolute;top:50%;transform:translateY(-50%);color:var(--accent);font-size:15px;line-height:1}
+  .guide .chev.l{left:-2px}.guide .chev.r{right:-2px}
+
+  .stage .hud{
+    position:absolute;z-index:7;display:flex;gap:8px;align-items:center;
+  }
+  .hud.top-left{top:10px;left:10px}
+  .hud.top-right{top:10px;right:10px}
+  .hud .tag{
+    background:rgba(8,10,13,.72);color:#e8ecf2;border:1px solid rgba(255,255,255,.14);
+    backdrop-filter:blur(6px);font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:999px;
+    display:inline-flex;gap:6px;align-items:center;
+  }
+  .hud .tag b{color:var(--accent);font-variant-numeric:tabular-nums}
+  .icon-btn{
+    width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.16);
+    background:rgba(8,10,13,.72);color:#fff;display:grid;place-items:center;backdrop-filter:blur(6px);
+  }
+  .icon-btn svg{width:19px;height:19px}
+  .icon-btn:active{transform:scale(.94)}
+  .icon-btn.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+  .countdown{
+    position:absolute;inset:0;z-index:8;display:none;place-items:center;background:rgba(0,0,0,.35);
+    font-size:110px;font-weight:900;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.6);
+  }
+  .countdown.show{display:grid}
+
+  /* ---------- transport bar (CapCut-style) ---------- */
+  .transport{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:10px;display:flex;flex-direction:column;gap:10px;
+  }
+  .transport .row{display:flex;align-items:center;gap:10px}
+  .play-btn{
+    width:52px;height:52px;flex:none;border-radius:50%;border:none;background:var(--accent);color:var(--accent-ink);
+    display:grid;place-items:center;
+  }
+  @media (prefers-color-scheme: light){.play-btn{color:#fff}}
+  .play-btn svg{width:24px;height:24px}
+  .play-btn:active{transform:scale(.95)}
+  .rec-btn{
+    width:52px;height:52px;flex:none;border-radius:50%;border:3px solid var(--red);background:transparent;
+    display:grid;place-items:center;padding:0;
+  }
+  .rec-btn .core{width:34px;height:34px;border-radius:50%;background:var(--red);transition:.18s}
+  .rec-btn.recording .core{border-radius:8px;width:26px;height:26px}
+  .rec-btn:active{transform:scale(.95)}
+  .time-read{font-variant-numeric:tabular-nums;font-weight:800;font-size:15px;min-width:52px;text-align:center}
+  .time-read small{display:block;font-size:10.5px;color:var(--muted);font-weight:600}
+  .progress{flex:1;height:6px;border-radius:99px;background:var(--panel-3);overflow:hidden}
+  .progress i{display:block;height:100%;width:0%;background:var(--accent);border-radius:99px;transition:width .2s linear}
+  .mini-btn{
+    background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-radius:10px;
+    padding:9px 13px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  }
+  .mini-btn:active{transform:scale(.96)}
+  .mini-btn.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  @media (prefers-color-scheme: light){.mini-btn.active{color:#fff}}
+
+  /* ---------- side column ---------- */
+  .col{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+  .card h3{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:8px}
+  .card h3 .n{
+    width:22px;height:22px;border-radius:7px;background:var(--accent);color:var(--accent-ink);
+    display:grid;place-items:center;font-size:12px;font-weight:900;flex:none;
+  }
+  @media (prefers-color-scheme: light){.card h3 .n{color:#fff}}
+  .card .hint{margin:0 0 10px;font-size:14.5px;color:var(--muted);line-height:1.55}
+  textarea{
+    width:100%;min-height:170px;resize:vertical;border-radius:12px;border:1px solid var(--line);
+    background:var(--panel-2);color:var(--text);padding:12px;font:inherit;font-size:16px;line-height:1.6;
+  }
+  textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+  .script-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;font-size:12px;color:var(--muted)}
+  .script-meta span{background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-weight:600}
+  .script-meta b{color:var(--text)}
+  .script-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+  .ctl{margin-top:12px}
+  .ctl:first-of-type{margin-top:4px}
+  .ctl label{display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin-bottom:6px}
+  .ctl label output{color:var(--accent);font-variant-numeric:tabular-nums}
+  input[type="range"]{width:100%;accent-color:var(--accent);height:28px;padding:0}
+  .seg{display:flex;background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
+  .seg button{
+    flex:1;border:none;background:transparent;color:var(--muted);border-radius:8px;font-weight:700;font-size:14px;padding:8px 4px;
+  }
+  .seg button.sel{background:var(--panel-3);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .swatches{display:flex;gap:8px}
+  .swatch{width:36px;height:36px;border-radius:50%;border:2px solid transparent;padding:0;position:relative}
+  .swatch.sel{border-color:var(--accent)}
+  .toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .toggle{
+    display:flex;align-items:center;gap:9px;background:var(--panel-2);border:1px solid var(--line);
+    border-radius:11px;padding:10px 12px;font-size:14.5px;font-weight:700;cursor:pointer;min-height:48px;
+  }
+  .toggle input{width:18px;height:18px;accent-color:var(--accent);flex:none;margin:0}
+  .toggle small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+
+  .result{display:none}
+  .result.show{display:block}
+  .result video{width:100%;border-radius:12px;background:#000;max-height:340px}
+  .result .dl{
+    display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;
+  }
+  .dl a,.dl button{
+    flex:1;text-align:center;text-decoration:none;border-radius:11px;padding:11px;font-weight:800;font-size:13.5px;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+  }
+  .dl a{background:var(--accent);color:var(--accent-ink)}
+  @media (prefers-color-scheme: light){.dl a{color:#fff}}
+  .dl button{background:var(--panel-2);border:1px solid var(--line);color:var(--text)}
+
+  /* ---------- nút XOÁ video ngay tại màn hình kết quả ----------
+     Người dùng xem lại video vừa quay, chưa ưng thì bấm Xoá ngay tại
+     chỗ video để bỏ hẳn (kể cả bản đã lưu trong Video gần đây) và quay
+     lại từ đầu. Hai vị trí cùng một hành động: nút lớn ngay dưới khung
+     video + nút thùng rác ở góc trên khung video. */
+  .delete-video-btn{
+    display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+    margin-top:10px;min-height:54px;padding:13px 14px;border-radius:12px;
+    background:color-mix(in srgb, var(--red) 12%, var(--panel));
+    border:2px solid var(--red);color:var(--red);
+    font-size:17px;font-weight:900;letter-spacing:.1px;
+  }
+  .delete-video-btn svg{width:21px;height:21px;flex:none}
+  .delete-video-btn:active{transform:scale(.98)}
+  .delete-video-hint{margin:7px 0 0;font-size:13.5px;line-height:1.55;color:var(--muted);text-align:center}
+  .delete-video-overlay{
+    position:absolute;top:10px;right:10px;z-index:5;
+    width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+    background:rgba(20,6,10,.78);color:#ff6b7a;display:grid;place-items:center;
+    backdrop-filter:blur(6px);
+  }
+  .delete-video-overlay svg{width:21px;height:21px}
+  .delete-video-overlay:active{transform:scale(.93)}
+  #discardBtn{border-color:var(--red);color:var(--red);font-weight:800}
+
+  /* ---------- video gần đây (IndexedDB, lưu trên máy người dùng) ---------- */
+  .recent-meta{font-size:13.5px;color:var(--muted);font-weight:700;margin:0 0 4px}
+  .recent-meta b{color:var(--text)}
+  .recent-empty{
+    border:1px dashed var(--line);border-radius:12px;padding:12px 13px;margin-top:8px;
+    font-size:14px;line-height:1.55;color:var(--muted);background:var(--panel-2);
+  }
+  .recent-item{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:var(--panel-2);border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;margin-top:8px;
+  }
+  .recent-info{flex:1;min-width:150px}
+  .recent-info b{display:block;font-size:15px;line-height:1.35}
+  .recent-info span{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.5}
+  .recent-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .recent-actions .mini-btn{min-height:40px}
+  .recent-actions a.mini-btn{text-decoration:none}
+  .recent-player{margin-top:12px}
+  .recent-player video{width:100%;border-radius:12px;background:#000;max-height:340px;display:block}
+
+  .howto{font-size:13px;line-height:1.65;color:var(--muted)}
+  .howto ol{margin:6px 0 0;padding-left:19px}
+  .howto li{margin:3px 0}
+  .howto b{color:var(--text)}
+  .note{
+    border:1px dashed var(--accent);border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.55;
+    background:color-mix(in srgb, var(--accent) 7%, transparent);color:var(--text);
+  }
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);z-index:50;
+    background:#14181f;color:#fff;border:1px solid rgba(255,255,255,.15);padding:11px 16px;border-radius:12px;
+    font-size:13.5px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .25s;max-width:88vw;text-align:center;
+  }
+  .toast.show{transform:translate(-50%,0)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------- flow strip ---------- */
+  .flow{display:flex;gap:6px;flex-wrap:wrap}
+  .flow span{
+    font-size:12px;font-weight:700;color:var(--muted);background:var(--panel);border:1px solid var(--line);
+    border-radius:999px;padding:6px 11px;display:inline-flex;gap:6px;align-items:center;
+  }
+  .flow span b{color:var(--accent)}
+  .flow span.opt{border-style:dashed}
+
+  /* ---------- light edit ---------- */
+  .preview-wrap{position:relative;border-radius:12px;overflow:hidden;background:#000}
+  .preview-wrap video{width:100%;display:block;max-height:380px;background:#000;transform-origin:center}
+  .preview-wrap video.zoom-in{animation:kbIn linear both}
+  .preview-wrap video.zoom-out{animation:kbOut linear both}
+  .preview-wrap video.punch{animation:punchIn linear both}
+  @keyframes kbIn{from{transform:scale(1)}to{transform:scale(1.18)}}
+  @keyframes kbOut{from{transform:scale(1.18)}to{transform:scale(1)}}
+  @keyframes punchIn{0%{transform:scale(1)}12%{transform:scale(1.15)}100%{transform:scale(1.15)}}
+  @media (prefers-reduced-motion: reduce){
+    .preview-wrap video.zoom-in,.preview-wrap video.zoom-out,.preview-wrap video.punch{animation:none}
+  }
+  .cap-overlay{
+    position:absolute;left:6%;right:6%;z-index:2;pointer-events:none;text-align:center;
+    font-weight:800;line-height:1.35;font-size:19px;color:#fff;
+    -webkit-text-stroke:1.5px rgba(0,0,0,.9);paint-order:stroke fill;
+    text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.8);
+  }
+  .cap-overlay.pos-bottom{bottom:9%}
+  .cap-overlay.pos-center{top:50%;transform:translateY(-50%)}
+  .cap-overlay.pos-top{top:7%}
+  .cap-overlay.style-yellow{color:#ffe45e}
+  .cap-overlay.style-box{
+    -webkit-text-stroke:0;text-shadow:none;background:rgba(0,0,0,.55);
+    border-radius:10px;padding:8px 12px;left:10%;right:10%;
+  }
+  .edit-panel{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+  .edit-panel.open{display:block}
+  .export-bar{height:8px;border-radius:99px;background:var(--panel-3);overflow:hidden;margin-top:10px;display:none}
+  .export-bar.show{display:block}
+  .export-bar i{display:block;height:100%;width:0%;background:var(--accent);transition:width .25s}
+  .big-dl{
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:900;font-size:17px;
+    border-radius:12px;padding:14px;margin-top:10px;min-height:48px;text-align:center;
+  }
+  @media (prefers-color-scheme: light){.big-dl{color:#fff}}
+  /* nút tải đang chờ được bấm sau khi đăng nhập: nhấp nháy viền để dễ thấy */
+  .big-dl.dl-ready{animation:dlPulse 1.1s ease-in-out infinite}
+  @keyframes dlPulse{0%,100%{box-shadow:0 0 0 0 rgba(226,172,60,.55)}50%{box-shadow:0 0 0 9px rgba(226,172,60,0)}}
+  @media (prefers-reduced-motion: reduce){.big-dl.dl-ready{animation:none;outline:3px solid var(--accent);outline-offset:2px}}
+  /* đường lưu dự phòng ngay dưới nút tải: mở video ở tab mới / lưu qua Chia sẻ */
+  .dl-alt{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:9px;font-size:13.5px;color:var(--muted);line-height:1.5}
+  .dl-alt a{color:var(--accent);font-weight:800;text-decoration:underline}
+  .dl-alt button{background:none;border:none;color:var(--accent);font-weight:800;text-decoration:underline;padding:4px 0;font-size:13.5px;min-height:32px;cursor:pointer}
+  .dl-diag{margin:8px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted);background:var(--panel-2);border:1px dashed var(--line);border-radius:10px;padding:8px 10px;word-break:break-word}
+  .dl-diag b{color:var(--text)}
+  .dl-env-note{margin:9px 0 0;font-size:13.5px;line-height:1.6;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .invite-note{margin:10px 0 0;font-size:14px;line-height:1.55;color:var(--muted);background:color-mix(in srgb, var(--accent) 8%, transparent);border:1px dashed var(--accent);border-radius:10px;padding:9px 11px}
+  .fx-note{font-size:12.5px;color:var(--muted);margin:6px 0 0;line-height:1.5}
+
+  /* ---------- ghép video mẫu: 2 kiểu bố cục (người ở góc / chia đôi) ---------- */
+  .layout-modes{display:flex;gap:8px}
+  .layout-mode-btn{
+    flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;
+    background:var(--panel-2);border:2px solid var(--line);border-radius:13px;
+    padding:11px 12px;color:var(--text);min-height:64px;
+  }
+  .layout-mode-btn b{font-size:16px;line-height:1.25}
+  .layout-mode-btn span{font-size:13px;color:var(--muted);font-weight:600;line-height:1.4}
+  .layout-mode-btn.sel{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 13%, var(--panel))}
+  .layout-mode-btn.sel span{color:var(--text)}
+  .layout-mode-btn:active{transform:scale(.98)}
+  .sample-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
+  .sample-name{font-size:13.5px;color:var(--muted);font-weight:700;flex:1;min-width:140px;line-height:1.45;word-break:break-word}
+  .sample-name b{color:var(--text)}
+  .layout-preview-wrap{margin-top:12px}
+  .layout-preview-label{display:block;font-size:13.5px;font-weight:800;color:var(--muted);margin-bottom:7px}
+  .layout-stage{
+    position:relative;width:100%;max-width:340px;margin:0 auto;background:#000;
+    border-radius:14px;overflow:hidden;border:1px solid var(--line);
+  }
+  .layout-stage video{position:absolute;object-fit:cover;background:#000}
+  .layout-stage .lay-sample{inset:0;width:100%;height:100%}
+  .layout-stage .lay-person{object-fit:cover}
+  .layout-stage .lay-divider{position:absolute;left:0;right:0;height:4px;background:var(--accent);z-index:3}
+  .layout-stage .lay-tag{
+    position:absolute;z-index:4;background:rgba(8,10,13,.72);color:#e8ecf2;
+    font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;pointer-events:none;
+  }
+  .layout-note{font-size:12.5px;color:var(--muted);margin:7px 0 0;line-height:1.55}
+  @media (max-width:560px){ .layout-modes{flex-direction:column} }
+
+  /* ---------- brand header (compact, left-aligned) ---------- */
+  .brand{display:flex;align-items:center;gap:10px;padding:2px 2px 0;text-align:left}
+  .brand-icon{
+    width:38px;height:38px;flex:none;display:block;object-fit:cover;
+    border-radius:10px;border:1px solid var(--line);
+  }
+  .brand-text{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+  .brand h1{
+    margin:0;font-size:19px;line-height:1.1;font-weight:900;letter-spacing:.2px;
+    font-family:Georgia,"Times New Roman",serif;white-space:nowrap;
+  }
+  .brand h1 .gold{color:var(--accent)}
+  .brand .slogan{
+    margin:2px 0 0;font-size:11.5px;font-weight:700;color:var(--accent);line-height:1.3;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  @media (max-width:560px){
+    .brand-icon{width:34px;height:34px;border-radius:9px}
+    .brand h1{font-size:17px}
+    .brand .slogan{font-size:11px}
+  }
+
+  /* ---------- edit feature blocks with on/off switches ---------- */
+  .feat{border-top:1px dashed var(--line);padding:13px 0 3px;margin-top:13px}
+  .feat-head{display:flex;align-items:center;gap:10px}
+  .feat-name{font-size:16.5px;font-weight:800}
+  .feat-state{font-size:12.5px;font-weight:800;color:var(--faint);margin-left:auto;white-space:nowrap}
+  .feat.on .feat-state{color:var(--accent)}
+  .feat-hint{margin:5px 0 0;font-size:13.5px;color:var(--muted);line-height:1.5}
+  .feat-body{margin-top:2px}
+  .feat.off .feat-body{display:none}
+  .switch{position:relative;display:inline-block;width:54px;height:31px;flex:none}
+  .switch input{
+    -webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;
+    margin:0;cursor:pointer;z-index:2;display:block;
+    background:var(--panel-3);border:1px solid var(--line);border-radius:999px;
+    transition:background .2s,border-color .2s;
+  }
+  .switch input::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:var(--muted);transition:left .2s,background .2s}
+  .switch input:checked{background:var(--accent);border-color:var(--accent)}
+  .switch input:checked::after{left:26px;background:var(--accent-ink)}
+  .switch input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .sw-track{display:none}
+
+  /* ---------- accordion: khối Trang điểm thu gọn mặc định ---------- */
+  .beauty-card{padding:12px 14px}
+  .acc-head{
+    display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;
+    color:var(--text);padding:2px 0;min-height:44px;text-align:left;
+  }
+  .acc-title{font-size:17px;font-weight:800}
+  .acc-meta{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--accent);white-space:nowrap}
+  .acc-chev{font-size:15px;color:var(--muted);transition:transform .2s;flex:none}
+  .beauty-card.open .acc-chev{transform:rotate(180deg)}
+  .acc-body{margin-top:6px}
+
+  /* ---------- hàng hiệu ứng làm đẹp dưới khung quay ---------- */
+  .fx-bar{
+    margin-top:10px;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:10px 12px 12px;
+  }
+  .fx-label{display:block;font-size:13.5px;font-weight:800;color:var(--muted);margin-bottom:9px}
+  .fx-row{display:flex;flex-wrap:wrap;gap:8px}
+  .fx-btn{
+    flex:1 1 30%;min-width:92px;display:flex;flex-direction:column;align-items:center;gap:6px;
+    background:var(--panel-2);border:2px solid var(--line);border-radius:13px;
+    padding:9px 4px 8px;color:var(--text);min-height:44px;
+  }
+  .fx-btn:active{transform:scale(.97)}
+  .fx-sw{
+    width:42px;height:42px;border-radius:50%;flex:none;
+    border:2px solid rgba(255,255,255,.35);
+    box-shadow:inset 0 -8px 14px rgba(0,0,0,.18);
+  }
+  .fx-sw.sw-off{background:radial-gradient(circle at 35% 30%, #cfc4cc, #8d7f8c 70%);filter:grayscale(.7)}
+  .fx-sw.sw-natural{background:radial-gradient(circle at 35% 30%, #ffe9d6, #eec39f 55%, #d9a06f)}
+  .fx-sw.sw-mjn85{background:radial-gradient(circle at 35% 30%, #fff3ec, #ffd9c4 45%, #f7a8a0 78%, #ef8b96)}
+  .fx-sw.sw-peach{background:radial-gradient(circle at 35% 30%, #ffe4e0, #ffb3ac 50%, #f78d9b 80%, #ef7186)}
+  .fx-sw.sw-clear{background:radial-gradient(circle at 35% 30%, #ffffff, #fdf3e3 55%, #f3ddba)}
+  .fx-sw.sw-bold{background:radial-gradient(circle at 35% 30%, #ffd9d2, #fb9a92 48%, #e85d75 82%, #d63d5f)}
+  .fx-name{font-size:13px;font-weight:700;line-height:1.15;text-align:center}
+  .fx-btn.sel{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 13%, var(--panel))}
+  .fx-btn.sel .fx-sw{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent), inset 0 -8px 14px rgba(0,0,0,.18)}
+  .fx-btn.sel .fx-name{color:var(--accent);font-weight:800}
+  @media (min-width:560px){ .fx-btn{flex:1 1 0;min-width:0} }
+
+  /* ---------- điện thoại: trang Quay gọn tối đa ---------- */
+  @media (max-width:640px){
+    .flow{display:none}
+    #viewWork .card .hint:not(#exportStatus){display:none}
+    #viewWork .feat-hint{display:none}
+    #viewWork .script-meta{display:none}
+    #viewWork .col{gap:8px}
+    #viewWork .card{padding:12px}
+    #viewWork textarea{min-height:120px}
+    #viewWork .beauty-card{padding:10px 12px}
+    /* Điện thoại: nút quay nằm NGAY DƯỚI khung hình — trong HTML, cụm điều
+       khiển (transport) đứng ngay sau khung quay, hàng hiệu ứng làm đẹp nằm
+       dưới cụm điều khiển (vẫn chọn hiệu ứng trước khi quay được, chỉ đổi
+       vị trí hiển thị). */
+    .stage-col .transport{margin-top:8px !important}
+    /* Nút quay to, dễ bấm bằng ngón cái ngay dưới khung hình */
+    .stage-col .rec-btn{width:64px;height:64px;border-width:3px}
+    .stage-col .rec-btn .core{width:42px;height:42px}
+    .stage-col .rec-btn.recording .core{width:32px;height:32px}
+  }
+
+  /* ---------- greeting in header (after one-time login) ---------- */
+  .user-greet{
+    margin-left:auto;flex:none;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:13.5px;font-weight:700;color:var(--muted);padding-top:4px;
+  }
+  .user-greet b{color:var(--accent)}
+  @media (max-width:560px){ .user-greet{font-size:12.5px;max-width:36vw} }
+
+  /* ---------- one-time login gate (name + email, no password) ---------- */
+  .login-overlay{
+    position:fixed;inset:0;z-index:90;background:rgba(10,4,14,.68);
+    display:flex;align-items:center;justify-content:center;padding:16px;
+  }
+  .login-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:18px;
+    width:100%;max-width:430px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.45);
+    max-height:92vh;overflow:auto;
+  }
+  .login-card h2{margin:0 0 8px;font-size:22px;line-height:1.3}
+  .login-card .lead{margin:0;font-size:16px;line-height:1.65;color:var(--muted)}
+  .login-card .lead b{color:var(--text)}
+  .login-card label{display:block;font-size:16px;font-weight:700;margin:16px 0 6px}
+  .login-card input{
+    width:100%;min-height:50px;border-radius:11px;border:1px solid var(--line);
+    background:var(--panel-2);color:var(--text);padding:12px 13px;font:inherit;font-size:17px;
+  }
+  .login-card input:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+  .login-error{margin:12px 0 0;font-size:15.5px;font-weight:700;color:var(--red);line-height:1.5}
+  .login-submit{width:100%;margin-top:18px;min-height:54px;font-size:17.5px}
+  .login-note{margin:12px 0 0;font-size:13.5px;line-height:1.55;color:var(--faint);text-align:center}
+  .login-later{
+    display:block;margin:10px auto 0;background:none;border:none;color:var(--muted);
+    font-size:15px;font-weight:600;text-decoration:underline;min-height:40px;padding:6px 12px;
+  }
+
+  /* ---------- V2: ghép video mẫu ngay trên màn hình quay ---------- */
+  .v2rec-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 auto 12px;max-width:430px}
+  @media (min-width:900px){ .v2rec-card{max-width:none} }
+  .v2rec-head{display:flex;align-items:flex-start;gap:10px}
+  .v2rec-head b{font-size:15.5px;display:block}
+  .v2rec-head small{color:var(--muted);font-size:12.5px;line-height:1.5;display:block;margin-top:3px}
+  .v2rec-body{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+  .v2rec-pickrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .v2rec-card .seg{margin-top:10px}
+  .v2rec-card .seg button{flex:1}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="brand">
+    <img class="brand-icon" src="assets/icon-h.png" width="38" height="38" alt="" />
+    <div class="brand-text">
+      <h1><span class="gold">Hannah</span>Edit <span class="gold">V2</span></h1>
+      <p class="slogan">Quay dễ – Edit đẹp – Sáng tạo mỗi ngày</p>
+    </div>
+    <span class="user-greet" id="userGreeting" hidden></span>
+  </header>
+
+  <nav class="tabbar" aria-label="Chuyển trang">
+    <button class="tab-btn sel" id="tabWork" type="button" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      Quay video
+    </button>
+    <button class="tab-btn" id="tabGuide" type="button" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+      Hướng dẫn
+    </button>
+  </nav>
+
+  <div id="viewWork">
+  <div class="flow" aria-label="Luồng làm việc" style="margin-top:2px">
+    <span><b>1</b> Dán kịch bản</span>
+    <span><b>2</b> Bật camera</span>
+    <span><b>3</b> Bấm quay</span>
+    <span class="opt"><b>4</b> Edit tuỳ chọn</span>
+    <span><b>5</b> Tải video về</span>
+  </div>
+
+  <section class="install-zone" id="installCard">
+    <div class="install-bar">
+      <img class="inst-mini" src="assets/icon-h.png" width="30" height="30" alt="" />
+      <span class="inst-bar-text" id="installBarText">HannahEdit V2 — mở nhanh như app trên máy</span>
+      <button class="install-btn" id="installBtn" type="button" aria-expanded="false" aria-controls="installPanel" aria-label="Cài app HannahEdit về máy">↓ Cài app</button>
+      <p class="inst-done" id="installDone" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        Đã cài — đang mở từ biểu tượng ngoài màn hình chính.
+      </p>
+    </div>
+    <div class="install-panel" id="installPanel" hidden>
+      <p id="installLead">Cài một lần là có <b>biểu tượng HannahEdit ngay ngoài màn hình chính</b>: chạm vào là mở thẳng app, không cần tìm lại link, không cần mở qua Zalo hay trình duyệt nữa.</p>
+      <ol class="inst-steps" id="installSteps"></ol>
+      <button class="ghost-btn inst-close" id="installCloseBtn" type="button">Thu gọn</button>
+    </div>
+  </section>
+
+  <div class="layout" style="margin-top:6px">
+    <!-- ===== STAGE ===== -->
+    <div class="stage-col">
+      <section class="card beauty-card" id="beautyCard">
+        <button class="acc-head" id="beautyAccHead" type="button" aria-expanded="false" aria-controls="beautyAccBody">
+          <span class="acc-title">Trang điểm · Làm đẹp khi quay</span>
+          <span class="acc-meta" id="beautyAccMeta">Đang bật · mức 50%</span>
+          <span class="acc-chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="acc-body" id="beautyAccBody" hidden>
+        <p class="hint">Đang dùng sẵn kiểu <b>TikTok MJn85</b>: da <b>trắng mịn, sáng hồng</b>, má hồng nhẹ, môi đỏ hồng hơn. Thấy ngay trên màn hình lúc quay và <b>có luôn trong video</b> quay ra.</p>
+        <div class="feat on" id="featRecBeauty" style="border-top:none;padding-top:2px;margin-top:2px">
+          <div class="feat-head">
+            <span class="feat-name">Làm đẹp khi quay</span>
+            <span class="feat-state">Đang bật</span>
+            <label class="switch"><input type="checkbox" id="recBeautyToggle" checked aria-label="Bật tắt làm đẹp khi quay" /><span class="sw-track"></span></label>
+          </div>
+          <div class="feat-body">
+            <div class="ctl">
+              <label>Mức làm đẹp <output id="recBeautyOut">50%</output></label>
+              <input type="range" id="recBeautyRange" min="0" max="100" step="5" value="50" />
+            </div>
+            <p class="feat-hint">Chọn hiệu ứng ở <b>hàng nút ngay dưới khung quay</b> (mặc định <b>TikTok MJn85</b>: da trắng mịn, phủ sắc hồng ấm, má hồng và môi đỏ hồng hơn, thêm glow căng bóng). Thanh mức này chỉnh mạnh/nhẹ quanh hiệu ứng đã chọn — mức vừa (50%) là tự nhiên nhất. Tắt công tắc thì quay bằng hình camera gốc.</p>
+          </div>
+        </div>
+        <div class="ctl" style="margin-top:16px">
+          <label style="margin-bottom:8px">Mẫu làm đẹp thêm (áp vào bản edit khi xuất)</label>
+          <div class="seg" id="beautySeg">
+            <button type="button" data-beauty="natural" class="sel">Tự nhiên (tắt)</button>
+            <button type="button" data-beauty="smooth">Mịn da nhẹ</button>
+            <button type="button" data-beauty="makeup">Trang điểm nhẹ</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label>Mức độ lọc <output id="beautyOut">60%</output></label>
+          <input type="range" id="beautyRange" min="0" max="100" step="5" value="60" />
+        </div>
+        </div>
+      </section>
+      <div class="ratio-bar">
+        <span class="ratio-label">Kích thước video đầu ra</span>
+        <div class="ratio-btns" role="group" aria-label="Chọn kích thước video đầu ra">
+          <button class="ratio-btn sel" id="ratio916" type="button"><b>9:16</b><span>Reel / TikTok</span></button>
+          <button class="ratio-btn" id="ratio169" type="button"><b>16:9</b><span>YouTube</span></button>
+        </div>
+      </div>
+      <!-- ===== V2: GHÉP VIDEO MẪU NGAY KHI QUAY ===== -->
+      <div class="v2rec-card" id="v2RecCard">
+        <div class="v2rec-head">
+          <div>
+            <b>Ghép video mẫu khi quay · V2</b>
+            <small>Chọn video mẫu + bố cục <b>trước khi quay</b>: video mẫu chạy ngay trên khung xem trước để chị vừa nhìn vừa đọc chữ nhắc. File quay ra có sẵn hai khung theo bố cục đã chọn, chỉ có tiếng của chị — không cần ghép lại ở Edit.</small>
+          </div>
+          <label class="switch"><input type="checkbox" id="v2RecEnable" aria-label="Bật tắt ghép video mẫu khi quay" /><span class="sw-track"></span></label>
+        </div>
+        <div class="v2rec-body" id="v2RecBody" hidden>
+          <div class="v2rec-pickrow">
+            <input type="file" id="v2SampleInput" accept="video/*" hidden />
+            <button class="mini-btn" id="v2SamplePick" type="button">Tải video mẫu lên</button>
+            <span class="sample-name" id="v2SampleName">Chưa có video mẫu — hãy tải lên một video.</span>
+            <button class="mini-btn" id="v2SampleRemove" type="button" hidden>Bỏ video mẫu</button>
+          </div>
+          <div class="seg" id="v2LayoutSeg" role="group" aria-label="Chọn bố cục ghép khi quay">
+            <button type="button" data-v2layout="pip" class="sel">Kiểu 1 · Mẫu lớn, camera ô vuông góc dưới–phải</button>
+            <button type="button" data-v2layout="split">Kiểu 2 · Chia đôi: mẫu trên, camera dưới</button>
+          </div>
+          <p class="fx-note" style="margin-top:10px">Video mẫu <b>tự tắt tiếng</b> và <b>tự phát lặp</b> nếu ngắn hơn đoạn quay; chỉ tiếng của chị vào video. Bấm <b>Quay</b> là video mẫu chạy cùng lượt ghi, bấm <b>Dừng</b> là dừng cùng. Ô camera giữ nguyên nền của chị (không tách nền).</p>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <video class="cam mirrored" id="camVideo" autoplay playsinline muted></video>
+        <canvas class="cam-canvas" id="stageCanvas" width="1080" height="1920" hidden></canvas>
+        <video id="v2SampleVideo" muted loop playsinline preload="auto" aria-hidden="true" style="position:absolute;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none"></video>
+
+        <div class="nocam" id="noCam">
+          <h2>Bật camera để bắt đầu</h2>
+          <p>Chữ nhắc chỉ hiện cho chị thấy — video quay ra không dính chữ.</p>
+          <button class="btn-primary" id="startCamBtn" type="button">Bật camera</button>
+          <button class="ghost-btn" id="startCamSilentBtn" type="button" hidden>Mở camera trước, chưa cần micro</button>
+          <p id="camErr" style="color:#ff8a94;font-size:12.5px;line-height:1.55;max-width:320px" hidden></p>
+          <p id="camHelp" style="font-size:12.5px;line-height:1.6;color:#c8cfda;max-width:320px;text-align:left" hidden></p>
+        </div>
+
+        <!-- Teleprompter overlay -->
+        <div class="prompter pos-center" id="prompter">
+          <div class="shade" id="shade" style="opacity:.45"></div>
+          <div class="scrollbox" id="scrollbox">
+            <div class="track" id="track" style="font-size:26px;color:#ffffff"></div>
+          </div>
+          <div class="guide" aria-hidden="true">
+            <span class="chev l">▶</span><span class="chev r">◀</span>
+          </div>
+        </div>
+
+        <div class="hud top-left">
+          <span class="tag">Chữ <b>không vào video</b></span>
+          <span class="chip rec" id="recChip" hidden><span class="dot"></span>Đang quay&nbsp;<b id="recTime">00:00</b></span>
+        </div>
+        <div class="hud top-right">
+          <button class="icon-btn" id="flipCamBtn" type="button" title="Đổi camera trước / sau" aria-label="Đổi camera trước sau">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
+          <button class="icon-btn" id="mirrorBtn" type="button" title="Lật gương hình camera" aria-label="Lật gương hình camera">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M7 8l-4 4 4 4"/><path d="M17 8l4 4-4 4"/></svg>
+          </button>
+        </div>
+
+        <div class="countdown" id="countdown">3</div>
+      </div>
+
+      <!-- ===== TRANSPORT — nằm NGAY DƯỚI khung hình để bấm quay không phải với tay ===== -->
+      <div class="transport" style="margin-top:12px">
+        <div class="row">
+          <button class="play-btn" id="playBtn" type="button" aria-label="Chạy / dừng chữ">
+            <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+            <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="5" width="4.5" height="14" rx="1.2"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2"/></svg>
+          </button>
+          <div class="time-read"><span id="readClock">0:00</span><small>đã đọc</small></div>
+          <div class="progress" aria-hidden="true"><i id="progFill"></i></div>
+          <button class="mini-btn" id="restartBtn" type="button">↺ Từ đầu</button>
+          <button class="rec-btn" id="recBtn" type="button" aria-label="Quay video"><span class="core"></span></button>
+        </div>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <span style="font-size:12px;color:var(--muted);font-weight:700">Tốc độ chữ</span>
+          <button class="mini-btn spd" data-mult="0.75" type="button">0,75×</button>
+          <button class="mini-btn spd active" data-mult="1" type="button">1×</button>
+          <button class="mini-btn spd" data-mult="1.25" type="button">1,25×</button>
+          <button class="mini-btn spd" data-mult="1.5" type="button">1,5×</button>
+          <button class="mini-btn spd" data-mult="2" type="button">2×</button>
+          <span style="flex:1"></span>
+          <button class="mini-btn" id="tapTopBtn" type="button">Về đầu chữ</button>
+        </div>
+      </div>
+
+      <!-- ===== hàng hiệu ứng làm đẹp: chọn TRƯỚC khi quay, nằm dưới cụm nút quay ===== -->
+      <div class="fx-bar" id="fxBar">
+        <span class="fx-label">Hiệu ứng làm đẹp · bấm chọn trước khi quay</span>
+        <div class="fx-row" role="group" aria-label="Chọn hiệu ứng làm đẹp khi quay">
+          <button class="fx-btn" type="button" data-fx="off"><span class="fx-sw sw-off" aria-hidden="true"></span><span class="fx-name">Tắt</span></button>
+          <button class="fx-btn" type="button" data-fx="natural"><span class="fx-sw sw-natural" aria-hidden="true"></span><span class="fx-name">Tự nhiên</span></button>
+          <button class="fx-btn sel" type="button" data-fx="mjn85"><span class="fx-sw sw-mjn85" aria-hidden="true"></span><span class="fx-name">TikTok MJn85</span></button>
+          <button class="fx-btn" type="button" data-fx="peach"><span class="fx-sw sw-peach" aria-hidden="true"></span><span class="fx-name">Hồng đào</span></button>
+          <button class="fx-btn" type="button" data-fx="clear"><span class="fx-sw sw-clear" aria-hidden="true"></span><span class="fx-name">Sáng trong</span></button>
+          <button class="fx-btn" type="button" data-fx="bold"><span class="fx-sw sw-bold" aria-hidden="true"></span><span class="fx-name">Nổi bật</span></button>
+        </div>
+        <div class="ctl" style="margin-top:12px">
+          <label>Độ sáng <output id="brightOut">Như hiện tại</output></label>
+          <input type="range" id="brightRange" min="-30" max="50" step="1" value="0" aria-label="Độ sáng khi quay" />
+          <p class="fx-note">Kéo để sáng hơn / tối hơn — thấy ngay trên hình đang quay và mức đã chọn nằm luôn trong video quay ra. Để ở mức 0 (Như hiện tại) là giữ hình gốc. Tăng nhẹ thôi kẻo vùng sáng bị cháy.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SIDE COLUMN ===== -->
+    <div class="col">
+      <section class="card">
+        <h3><span class="n">1</span> Dán kịch bản vào đây</h3>
+        <p class="hint">Dán lời thoại chị sẽ đọc khi quay.</p>
+        <textarea id="scriptInput" aria-label="Kịch bản nhắc chữ">Xin chào mọi người, chào mừng mọi người quay lại với kênh của Hannah.
+
+Hôm nay Hannah sẽ chia sẻ một chủ đề mà rất nhiều chị em hỏi Hannah trong thời gian qua.
+
+Đó là: làm sao để bắt đầu học AI khi mình không rành công nghệ, lại bận rộn cả ngày?
+
+Đừng lo. Chỉ cần mỗi ngày 15 phút, đi từng bước nhỏ, ai cũng làm được.
+
+Nếu thấy video này hữu ích, mọi người nhớ bấm theo dõi kênh để không bỏ lỡ những video tiếp theo nhé.
+
+Cảm ơn mọi người đã xem, hẹn gặp lại ở video sau!</textarea>
+        <div class="script-meta">
+          <span><b id="wordCount">0</b> từ</span>
+          <span>Đọc hết khoảng <b id="etaRead">0:00</b></span>
+        </div>
+        <div class="script-actions">
+          <button class="mini-btn" id="loadSampleBtn" type="button">Nạp lại bài mẫu</button>
+          <button class="mini-btn" id="clearBtn" type="button">Xoá trắng</button>
+          <button class="mini-btn" id="pasteBtn" type="button">Dán từ bộ nhớ tạm</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3><span class="n">2</span> Chỉnh chữ nhắc</h3>
+        <div class="ctl">
+          <label>Tốc độ chạy chữ <output id="speedOut">42 px/giây</output></label>
+          <input type="range" id="speedRange" min="8" max="120" step="1" value="42" />
+        </div>
+        <div class="ctl">
+          <label>Cỡ chữ <output id="fontOut">26 px</output></label>
+          <input type="range" id="fontRange" min="16" max="44" step="1" value="26" />
+        </div>
+        <div class="ctl">
+          <label>Độ tối nền sau chữ <output id="shadeOut">45%</output></label>
+          <input type="range" id="shadeRange" min="0" max="85" step="1" value="45" />
+        </div>
+        <div class="ctl">
+          <label style="margin-bottom:8px">Màu chữ</label>
+          <div class="swatches" id="swatches">
+            <button class="swatch sel" type="button" data-color="#ffffff" style="background:#ffffff" aria-label="Chữ trắng"></button>
+            <button class="swatch" type="button" data-color="#ffe45e" style="background:#ffe45e" aria-label="Chữ vàng"></button>
+            <button class="swatch" type="button" data-color="#5df2d6" style="background:#5df2d6" aria-label="Chữ xanh ngọc"></button>
+            <button class="swatch" type="button" data-color="#ffb3ba" style="background:#ffb3ba" aria-label="Chữ hồng"></button>
+            <button class="swatch" type="button" data-color="#ffd9a0" style="background:#ffd9a0" aria-label="Chữ cam nhạt"></button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label style="margin-bottom:8px">Vị trí vùng chữ trên màn hình</label>
+          <div class="seg" id="posSeg">
+            <button type="button" data-pos="pos-top">Trên</button>
+            <button type="button" data-pos="pos-center" class="sel">Giữa</button>
+            <button type="button" data-pos="pos-bottom">Dưới</button>
+          </div>
+        </div>
+        <div class="toggles">
+          <label class="toggle"><input type="checkbox" id="mirrorTextChk" /> <span>Lật chữ gương<small>Khi quay qua tấm kính / máy nhắc chữ</small></span></label>
+          <label class="toggle"><input type="checkbox" id="countdownChk" checked /> <span>Đếm ngược 3 giây<small>Trước khi bắt đầu quay</small></span></label>
+          <label class="toggle"><input type="checkbox" id="syncChk" checked /> <span>Quay là chữ chạy luôn<small>Tự chạy chữ khi bấm quay</small></span></label>
+          <label class="toggle"><input type="checkbox" id="guideChk" checked /> <span>Hiện hai vạch đọc<small>Đánh dấu dòng đang đọc ở giữa</small></span></label>
+        </div>
+      </section>
+
+
+      <section class="card result" id="resultCard">
+        <h3><span class="n">3</span> Video vừa quay xong</h3>
+        <p class="hint">Ưng video này thì bấm tải về là xong. <b>Chưa ưng thì bấm nút Xoá ngay dưới video</b> để bỏ hẳn và quay lại. Phần edit bên dưới chỉ là tuỳ chọn thêm.</p>
+        <div class="preview-wrap">
+          <video id="resultVideo" controls playsinline></video>
+          <div class="cap-overlay pos-bottom" id="capOverlay" hidden></div>
+          <button class="delete-video-overlay js-delete-result" type="button" aria-label="Xoá video này để quay lại" title="Xoá video này">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          </button>
+        </div>
+        <button class="delete-video-btn js-delete-result" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          Xoá video này — quay lại
+        </button>
+        <p class="delete-video-hint">Bấm Xoá là video này bị xoá hẳn — kể cả bản đã lưu trong mục Video gần đây — để chị quay lại từ đầu.</p>
+        <a class="big-dl" id="downloadLink" href="#" download="video-nhac-chu.webm">⬇ Tải video gốc về điện thoại ngay</a>
+        <p class="dl-diag" id="dlDiagRaw" aria-live="polite">Thông tin tải (bản thử): chưa bấm nút này. Nếu bấm mà file chưa về, chụp dòng này gửi Jenny.</p>
+        <div class="dl-alt" id="dlAltRaw" hidden>
+          <span>Bấm tải mà chưa thấy file về máy?</span>
+          <a id="openRawTab" href="#" target="_blank" rel="noopener">Mở video trong tab mới để lưu</a>
+          <button id="shareRawBtn" type="button" hidden>Lưu qua Chia sẻ…</button>
+        </div>
+        <p class="dl-env-note" data-env-note hidden></p>
+        <p class="hint" id="resultMeta" style="margin:9px 0 0"></p>
+
+        <label class="toggle" style="margin-top:12px">
+          <input type="checkbox" id="editToggle" />
+          <span>Mở edit nhẹ (tuỳ chọn)<small>Cắt · phụ đề · mẫu màu · zoom · làm đẹp — mỗi phần có công tắc bật/tắt riêng, chỉnh xong bấm Xuất</small></span>
+        </label>
+
+        <div class="edit-panel" id="editPanel">
+          <p class="hint" style="margin:0">Mỗi phần edit có công tắc riêng — <b>tắt phần nào thì bản xuất bỏ qua đúng phần đó</b>.</p>
+
+          <div class="feat off" id="featTrim">
+            <div class="feat-head">
+              <span class="feat-name">Cắt video</span>
+              <span class="feat-state">Đang tắt</span>
+              <label class="switch"><input type="checkbox" id="trimEnable" aria-label="Bật tắt cắt video" /><span class="sw-track"></span></label>
+            </div>
+            <p class="feat-hint">Bật lên mới cắt bỏ đoạn thừa ở đầu/cuối. Đang tắt thì bản xuất giữ nguyên độ dài gốc.</p>
+            <div class="feat-body">
+              <div class="ctl">
+                <label>Cắt bỏ đầu video <output id="trimStartOut">0,0 giây</output></label>
+                <input type="range" id="trimStart" min="0" max="0" step="0.1" value="0" />
+              </div>
+              <div class="ctl">
+                <label>Cắt bỏ cuối video <output id="trimEndOut">0,0 giây</output></label>
+                <input type="range" id="trimEnd" min="0" max="0" step="0.1" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <div class="feat on" id="featCap">
+            <div class="feat-head">
+              <span class="feat-name">Phụ đề</span>
+              <span class="feat-state">Đang bật</span>
+              <label class="switch"><input type="checkbox" id="capEnable" checked aria-label="Bật tắt phụ đề" /><span class="sw-track"></span></label>
+            </div>
+            <p class="feat-hint">Đốt phụ đề vào file xuất (khác chữ nhắc lúc quay — chữ nhắc không dính vào video).</p>
+            <div class="feat-body">
+              <label class="toggle" style="margin-top:10px"><input type="checkbox" id="capFromScript" checked /> <span>Phụ đề lấy từ kịch bản<small>Tự chia câu theo thời lượng video</small></span></label>
+              <div class="ctl">
+                <label style="margin-bottom:8px">Mẫu phụ đề</label>
+                <div class="seg" id="capStyleSeg">
+                  <button type="button" data-style="outline" class="sel">Trắng viền đen đậm</button>
+                  <button type="button" data-style="yellow">Vàng viền đen</button>
+                  <button type="button" data-style="box">Trắng nền mờ</button>
+                </div>
+              </div>
+              <div class="ctl">
+                <label style="margin-bottom:8px">Vị trí phụ đề</label>
+                <div class="seg" id="capPosSeg">
+                  <button type="button" data-cpos="pos-bottom" class="sel">Dưới</button>
+                  <button type="button" data-cpos="pos-center">Giữa</button>
+                  <button type="button" data-cpos="pos-top">Trên</button>
+                </div>
+              </div>
+              <div class="ctl">
+                <label>Cỡ chữ phụ đề <output id="capSizeOut">19 px</output></label>
+                <input type="range" id="capSizeRange" min="14" max="30" step="1" value="19" />
+              </div>
+            </div>
+          </div>
+
+          <div class="feat on" id="featFilter">
+            <div class="feat-head">
+              <span class="feat-name">Mẫu màu</span>
+              <span class="feat-state">Đang bật</span>
+              <label class="switch"><input type="checkbox" id="filterEnable" checked aria-label="Bật tắt mẫu màu" /><span class="sw-track"></span></label>
+            </div>
+            <div class="feat-body">
+              <div class="ctl">
+                <label style="margin-bottom:8px">Chọn mẫu màu (giữ đúng tỉ lệ video đã quay)</label>
+                <div class="seg" id="filterSeg">
+                  <button type="button" data-filter="none" class="sel">Gốc</button>
+                  <button type="button" data-filter="beauty">Sáng đẹp</button>
+                  <button type="button" data-filter="warm">Ấm</button>
+                  <button type="button" data-filter="cool">Lạnh</button>
+                  <button type="button" data-filter="vivid">Tươi</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="feat on" id="featZoom">
+            <div class="feat-head">
+              <span class="feat-name">Zoom</span>
+              <span class="feat-state">Đang bật</span>
+              <label class="switch"><input type="checkbox" id="zoomEnable" checked aria-label="Bật tắt zoom" /><span class="sw-track"></span></label>
+            </div>
+            <div class="feat-body">
+              <div class="ctl">
+                <label style="margin-bottom:8px">Hiệu ứng zoom nhẹ</label>
+                <div class="seg" id="zoomSeg">
+                  <button type="button" data-zoom="none" class="sel">Không zoom</button>
+                  <button type="button" data-zoom="zoom-in">Zoom vào chậm</button>
+                  <button type="button" data-zoom="zoom-out">Zoom ra chậm</button>
+                  <button type="button" data-zoom="punch">Punch-in</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="feat on" id="featBeauty">
+            <div class="feat-head">
+              <span class="feat-name">Làm đẹp</span>
+              <span class="feat-state">Đang bật</span>
+              <label class="switch"><input type="checkbox" id="editBeautyEnable" checked aria-label="Bật tắt làm đẹp khi xuất" /><span class="sw-track"></span></label>
+            </div>
+            <p class="feat-hint">Áp mẫu làm đẹp đã chọn ở phần Trang điểm phía trên (Mịn da nhẹ / Trang điểm nhẹ) vào bản xuất. Tắt thì bản xuất không lọc làm đẹp — lúc quay vẫn thấy làm đẹp trên màn hình như thường.</p>
+          </div>
+
+          <div class="feat off" id="featLayout">
+            <div class="feat-head">
+              <span class="feat-name">Ghép video mẫu · Tách nền / Chia đôi</span>
+              <span class="feat-state">Đang tắt</span>
+              <label class="switch"><input type="checkbox" id="layoutEnable" aria-label="Bật tắt ghép video mẫu" /><span class="sw-track"></span></label>
+            </div>
+            <p class="feat-hint">Tải lên một <b>video mẫu</b> (video chia sẻ màn hình, video minh hoạ…) rồi chọn 1 trong 2 kiểu — bấm kiểu nào là người nói tự chuyển đúng vị trí của kiểu đó trong bản xuất.</p>
+            <div class="feat-body">
+              <div class="sample-row">
+                <label class="mini-btn" for="sampleFileInput" style="cursor:pointer">⬆ Tải video mẫu lên</label>
+                <input type="file" id="sampleFileInput" accept="video/*" hidden />
+                <span class="sample-name" id="sampleName">Chưa có video mẫu — hãy tải lên một video.</span>
+                <button class="mini-btn" id="sampleRemoveBtn" type="button" hidden>Bỏ video mẫu</button>
+              </div>
+
+              <div class="ctl">
+                <label style="margin-bottom:8px">Chọn kiểu bố cục</label>
+                <div class="layout-modes" id="layoutModeSeg" role="group" aria-label="Chọn kiểu bố cục ghép video">
+                  <button class="layout-mode-btn sel" type="button" data-layout="corner"><b>Kiểu 1 · Người ở góc</b><span>Video mẫu hiện lớn làm nền chính, người nói được tách nền và thu về một góc.</span></button>
+                  <button class="layout-mode-btn" type="button" data-layout="split"><b>Kiểu 2 · Chia đôi màn hình</b><span>Phía trên là video mẫu để chia sẻ, phía dưới là màn hình mình nói.</span></button>
+                </div>
+              </div>
+
+              <div class="layout-preview-wrap" id="layoutPreviewWrap" hidden>
+                <span class="layout-preview-label">Xem trước bố cục (đúng như bản xuất)</span>
+                <div class="layout-stage" id="layoutStage">
+                  <video class="lay-sample" id="layoutSampleVideo" muted loop playsinline></video>
+                  <video class="lay-person" id="layoutPersonVideo" muted loop playsinline></video>
+                  <div class="lay-divider" id="layoutDivider" hidden></div>
+                  <span class="lay-tag" id="layoutTagSample">Video mẫu</span>
+                  <span class="lay-tag" id="layoutTagPerson">Người nói</span>
+                </div>
+                <p class="layout-note" id="layoutPreviewNote"></p>
+              </div>
+
+              <div id="cornerControls">
+                <div class="ctl">
+                  <label style="margin-bottom:8px">Góc đặt người nói</label>
+                  <div class="seg" id="cornerSeg">
+                    <button type="button" data-corner="tl">Trên – trái</button>
+                    <button type="button" data-corner="tr">Trên – phải</button>
+                    <button type="button" data-corner="bl">Dưới – trái</button>
+                    <button type="button" data-corner="br" class="sel">Dưới – phải</button>
+                  </div>
+                </div>
+                <div class="ctl">
+                  <label style="margin-bottom:8px">Khung người nói</label>
+                  <div class="seg" id="cornerShapeSeg">
+                    <button type="button" data-shape="circle" class="sel">Tròn</button>
+                    <button type="button" data-shape="rounded">Vuông bo góc</button>
+                    <button type="button" data-shape="rect">Chữ nhật đứng</button>
+                  </div>
+                </div>
+                <div class="ctl">
+                  <label>Cỡ người ở góc <output id="cornerSizeOut">34% khung</output></label>
+                  <input type="range" id="cornerSizeRange" min="22" max="48" step="1" value="34" />
+                </div>
+                <label class="toggle" style="margin-top:10px"><input type="checkbox" id="bgRemoveChk" checked /> <span>Tách nền người nói<small>Khi xuất, nền quanh người trong khung góc được xoá đi — chỉ còn người nổi trên video mẫu</small></span></label>
+                <div class="ctl" id="bgSensCtl">
+                  <label>Độ nhạy tách nền <output id="bgSensOut">Vừa</output></label>
+                  <input type="range" id="bgSensRange" min="10" max="70" step="1" value="32" />
+                  <p class="fx-note">Tách nền chạy ngay trên máy khi xuất, hợp nhất khi quay trước <b>nền một màu tương đối đều</b> (tường trơn, ít vật lẫn màu với áo/tóc). Nền càng phức tạp thì viền tách càng kém sạch — lúc đó tăng/giảm độ nhạy hoặc tắt tách nền để dùng khung tròn/vuông bo góc cho gọn. Xem trước hiện khung cắt để chị canh vị trí và cỡ; phần nền được xoá thật ở bản xuất.</p>
+                </div>
+              </div>
+
+              <div id="splitControls" hidden>
+                <div class="ctl">
+                  <label style="margin-bottom:8px">Kích thước phần video mẫu ở phía trên</label>
+                  <div class="seg" id="splitSeg">
+                    <button type="button" data-split="s169" class="sel">16:9</button>
+                    <button type="button" data-split="square">Hình vuông 1:1</button>
+                    <button type="button" data-split="half">Chia đôi 50/50</button>
+                  </div>
+                  <p class="fx-note">Phần trên giữ đúng tỉ lệ đã chọn theo bề ngang khung hình; phần còn lại phía dưới là màn hình mình nói. Nếu video đầu ra là 16:9 ngang, app tự co phần trên xuống cho vừa khung.</p>
+                </div>
+                <label class="toggle" style="margin-top:10px"><input type="checkbox" id="splitSwapChk" /> <span>Đảo vị trí<small>Đưa người nói lên trên, video mẫu xuống dưới</small></span></label>
+              </div>
+
+              <p class="fx-note">Tiếng trong bản xuất là <b>tiếng người nói</b>; video mẫu được tắt tiếng để không át giọng. Video mẫu ngắn hơn video của chị sẽ tự phát lặp cho tới hết.</p>
+            </div>
+          </div>
+
+          <button class="btn-primary" id="exportBtn" type="button" style="width:100%;margin-top:12px;min-height:48px">Xuất video đã edit</button>
+          <div class="export-bar" id="exportBar"><i id="exportFill"></i></div>
+          <p class="hint" id="exportStatus" style="margin-top:8px" hidden></p>
+          <a class="big-dl" id="editedDownload" href="#" download="video-da-edit.webm" hidden>⬇ Tải video đã edit về điện thoại</a>
+          <p class="dl-diag" id="dlDiagEdited" aria-live="polite" hidden>Thông tin tải (bản thử): chưa bấm nút này. Nếu bấm mà file chưa về, chụp dòng này gửi Jenny.</p>
+          <div class="dl-alt" id="dlAltEdited" hidden>
+            <span>Bấm tải mà chưa thấy file về máy?</span>
+            <a id="openEditedTab" href="#" target="_blank" rel="noopener">Mở video trong tab mới để lưu</a>
+            <button id="shareEditedBtn" type="button" hidden>Lưu qua Chia sẻ…</button>
+          </div>
+          <p class="dl-env-note" data-env-note hidden></p>
+        </div>
+
+        <div class="dl">
+          <button id="discardBtn" type="button">Xoá video này — quay lại</button>
+        </div>
+      </section>
+
+      <section class="card" id="recentCard">
+        <h3><span class="n">4</span> Video gần đây</h3>
+        <p class="hint">Video quay xong (và bản đã edit khi chị xuất) được <b>tự lưu ngay trên máy này</b> — giữ <b>tối đa 5 video mới nhất</b>, video cũ hơn sẽ tự được thay bằng video mới. Thoát app rồi mở lại link vẫn còn ở đây để xem lại và tải về. Video chỉ nằm trên thiết bị của chị, không gửi lên máy chủ nào; đổi máy hoặc xoá dữ liệu trình duyệt thì danh sách này sẽ mất.</p>
+        <p class="recent-meta" id="recentMeta"></p>
+        <div class="recent-empty" id="recentEmpty">Chưa có video nào được lưu. Quay xong một video là nó tự hiện ở đây.</div>
+        <div id="recentList"></div>
+        <div class="recent-player" id="recentPlayerWrap" hidden>
+          <video id="recentPlayer" controls playsinline></video>
+          <div class="dl">
+            <a id="recentDownload" href="#" download="video-gan-day.webm">⬇ Tải video này về</a>
+            <button id="recentCloseBtn" type="button">Đóng xem trước</button>
+          </div>
+          <p class="dl-diag" id="dlDiagRecent" aria-live="polite">Thông tin tải (bản thử): chưa bấm nút này. Nếu bấm mà file chưa về, chụp dòng này gửi Jenny.</p>
+          <div class="dl-alt" id="dlAltRecent" hidden>
+            <span>Bấm tải mà chưa thấy file về máy?</span>
+            <a id="openRecentTab" href="#" target="_blank" rel="noopener">Mở video trong tab mới để lưu</a>
+            <button id="shareRecentBtn" type="button" hidden>Lưu qua Chia sẻ…</button>
+          </div>
+          <p class="dl-env-note" data-env-note hidden></p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+  </div><!-- /viewWork -->
+
+  <div id="viewGuide" hidden>
+    <div class="guide-wrap">
+      <section class="guide-card">
+        <h2>Cách dùng — chỉ 4 bước</h2>
+        <p>Chị chỉ cần nhớ 4 bước này. Xong bước 3 là đã có video dùng được rồi.</p>
+        <div class="guide-steps">
+          <div class="gstep"><span class="gn">1</span><div><b class="t">Dán kịch bản</b><p>Ở trang <b>Quay video</b>, dán lời thoại vào ô số 1. Có sẵn bài mẫu để thử ngay.</p></div></div>
+          <div class="gstep"><span class="gn">2</span><div><b class="t">Bật camera</b><p>Bấm nút <b>Bật camera</b> trên màn hình quay. Nếu trình duyệt hỏi quyền, chọn <b>Cho phép</b>.</p></div></div>
+          <div class="gstep"><span class="gn">3</span><div><b class="t">Bấm nút đỏ để quay</b><p>Máy đếm 3–2–1 rồi chữ tự chạy. Chị nhìn chữ và đọc như bình thường. Bấm nút đỏ lần nữa để dừng.</p></div></div>
+          <div class="gstep"><span class="gn">4</span><div><b class="t">Tải video về</b><p>Video hiện ngay sau khi quay xong. Bấm <b>Tải video gốc</b> là lưu về máy. Xong! Chưa ưng video vừa quay? Bấm nút <b>Xoá video này</b> ngay dưới video (hoặc nút thùng rác ở góc video) để xoá bỏ hẳn và quay lại từ đầu.</p></div></div>
+        </div>
+        <button class="btn-primary guide-cta" id="goWorkBtn" type="button" style="margin-top:14px">Bắt đầu quay ngay</button>
+      </section>
+
+      <section class="guide-card">
+        <h2>Chỉnh chữ cho dễ đọc</h2>
+        <ul>
+          <li><b>Tốc độ chữ:</b> nói nhanh thì tăng tốc độ, nói chậm thì giảm — chỉnh ở ô số 2 hoặc các nút 0,75× – 2× dưới màn hình quay.</li>
+          <li><b>Cỡ chữ:</b> mắt kém thì tăng cỡ chữ lên cho dễ nhìn.</li>
+          <li><b>Vị trí chữ:</b> để ở <b>Giữa</b> là tự nhiên nhất, vì chữ nằm sát camera, mắt nhìn như đang nhìn thẳng người xem.</li>
+          <li><b>Kéo chữ bằng tay:</b> chạm vào vùng chữ và kéo lên/xuống để quay lại đoạn vừa đọc nhỡ.</li>
+          <li><b>Nút tròn xanh:</b> chạy / dừng chữ mà không cần quay.</li>
+        </ul>
+        <h3>Mẹo quay đẹp</h3>
+        <ul>
+          <li>Đặt điện thoại/máy tính <b>ngang tầm mắt</b>, cách khoảng một cánh tay.</li>
+          <li>Quay nơi <b>đủ sáng</b>, ánh sáng chiếu từ phía trước mặt.</li>
+          <li>Chọn <b>kích thước video</b> ngay phía trên màn hình quay: <b>9:16</b> để đăng Reel/TikTok, <b>16:9</b> để đăng YouTube — chọn trước khi bấm quay.</li>
+          <li><b>Hiệu ứng làm đẹp:</b> ngay dưới khung quay có hàng nút hiệu ứng — bấm chọn <b>trước khi quay</b>, hiệu ứng áp ngay lên hình đang xem và nằm luôn trong video. Mặc định là <b>TikTok MJn85</b> (da trắng mịn, má hồng, môi đỏ hồng); còn có Tự nhiên, Hồng đào, Sáng trong, Nổi bật và Tắt (mặt thật). Mức mạnh/nhẹ chỉnh thêm trong phần <b>Trang điểm · Làm đẹp khi quay</b> ở trên cùng trang.</li>
+          <li><b>Độ sáng:</b> ngay dưới hàng hiệu ứng có thanh <b>Độ sáng</b> — phòng thiếu sáng thì kéo tăng nhẹ, hình đổi ngay trên màn hình và mức đã chọn nằm luôn trong video quay ra. Để ở mức 0 (Như hiện tại) là giữ hình gốc; tăng vừa thôi kẻo vùng sáng bị cháy.</li>
+        </ul>
+      </section>
+
+      <section class="guide-card">
+        <h2>Edit thêm sau khi quay (không bắt buộc)</h2>
+        <p>Quay xong, nếu muốn đẹp hơn thì mở <b>Edit nhẹ</b> ngay trong thẻ video vừa quay:</p>
+        <ul>
+          <li><b>Phụ đề:</b> tự lấy từ kịch bản và in vào video cho người xem đọc.</li>
+          <li><b>Màu / zoom:</b> chọn mẫu màu có sẵn, thêm zoom vào/ra chậm cho sinh động.</li>
+          <li><b>Bật/tắt từng phần:</b> mỗi phần edit — <b>Cắt video, Phụ đề, Mẫu màu, Zoom, Làm đẹp</b> — có công tắc gạt riêng kèm chữ “Đang bật / Đang tắt”. Tắt phần nào thì bản xuất bỏ qua đúng phần đó. Riêng phần <b>Cắt</b> mặc định đang tắt: bật lên mới hiện thanh cắt đầu/cuối.</li>
+          <li><b>Cắt đầu/cuối:</b> kéo thanh cắt bỏ đoạn thừa lúc mới bấm quay.</li>
+          <li><b>Ghép video mẫu — 2 kiểu bố cục:</b> bật phần <b>Ghép video mẫu · Tách nền / Chia đôi</b> trong Edit, tải lên một video mẫu, rồi bấm chọn kiểu: <b>Kiểu 1</b> — video mẫu hiện lớn, người nói được tách nền và thu về một góc (chọn góc, khung tròn/vuông và cỡ tuỳ ý); <b>Kiểu 2</b> — chia đôi màn hình, phía trên là video mẫu để chia sẻ (chọn 16:9, hình vuông 1:1 hoặc chia đôi 50/50), phía dưới là màn hình mình nói. Chọn xong bấm <b>Xuất video đã edit</b> như thường.</li>
+          <li>Chỉnh xong bấm <b>Xuất video đã edit</b> rồi tải bản đã edit về. Bản gốc vẫn tải riêng được như thường.</li>
+        </ul>
+      </section>
+
+      <section class="guide-card">
+        <h2>Cài app về máy — dùng luôn như app thật</h2>
+        <p>Cài một lần, <b>biểu tượng HannahEdit</b> nằm ngay ngoài màn hình chính của điện thoại. Từ đó chị chỉ chạm vào biểu tượng là mở thẳng app — không cần tìm lại link, không bị kẹt trong Zalo, tải video cũng thuận hơn hẳn.</p>
+        <h3>Điện thoại Android (mở bằng Chrome)</h3>
+        <ol>
+          <li>Mở link HannahEdit bằng <b>Chrome</b>. Nếu đang ở trong Zalo/Facebook: bấm nút <b>⋯</b> → <b>“Mở bằng trình duyệt”</b> trước.</li>
+          <li>Ngay đầu trang <b>Quay video</b> có nút nhỏ <b>“↓ Cài app”</b> — bấm nút đó rồi bấm <b>Cài đặt</b> khi máy hỏi. Nếu máy không hiện hộp thoại cài, nút sẽ xổ ra các bước hướng dẫn ngay bên dưới để làm theo.</li>
+          <li>Nếu chưa thấy nút đó: bấm menu <b>⋮</b> ở góc phải Chrome → <b>“Cài đặt ứng dụng”</b> (hoặc “Thêm vào màn hình chính”).</li>
+        </ol>
+        <h3>iPhone / iPad (mở bằng Safari)</h3>
+        <ol>
+          <li>Mở link HannahEdit bằng <b>Safari</b>. Nếu đang ở trong Zalo/Facebook: bấm nút <b>⋯</b> → <b>“Mở bằng trình duyệt”</b> trước.</li>
+          <li>Bấm nút <b>Chia sẻ</b> (hình vuông có mũi tên hướng lên) ở thanh dưới của Safari.</li>
+          <li>Cuộn xuống, chọn <b>“Thêm vào Màn hình chính”</b> → bấm <b>“Thêm”</b>. Xong — biểu tượng HannahEdit đã ở ngoài màn hình chính.</li>
+        </ol>
+      </section>
+
+      <section class="guide-card">
+        <h2>Câu hỏi thường gặp</h2>
+        <div class="faq">
+          <b>Chữ nhắc có dính vào video không?</b>
+          <p>Không. Chữ chỉ hiện trên màn hình cho chị đọc, còn máy quay ghi hình thẳng từ camera — giống máy nhắc chữ của MC truyền hình. Chỉ khi chị tự bật phụ đề trong phần Edit thì chữ mới in vào bản đã edit.</p>
+        </div>
+        <div class="faq">
+          <b>Camera không mở được thì sao?</b>
+          <p>Thường là trình duyệt chưa được cấp quyền. Trên máy tính: bấm biểu tượng <b>ổ khóa</b> ở đầu thanh địa chỉ → Camera và Micro → <b>Cho phép</b> → tải lại trang. Nếu micro bị chặn riêng, app vẫn mở được camera bằng nút <b>“Mở camera trước, chưa cần micro”</b>. Cũng nhớ đóng các app đang dùng camera như Zoom, Zalo đang gọi.</p>
+        </div>
+        <div class="faq">
+          <b>Làm đẹp ở đây là gì?</b>
+          <p>Là bộ lọc kiểu TikTok chạy ngay trong lúc quay: chọn hiệu ứng ở hàng nút dưới khung quay (mặc định <b>TikTok MJn85</b> — da trắng mịn, má hồng, môi đỏ hồng, glow căng bóng; ngoài ra có Tự nhiên, Hồng đào, Sáng trong, Nổi bật), máy làm mịn da, nâng sáng hồng hào. Chị thấy hiệu ứng ngay trên màn hình và nó nằm sẵn trong video quay ra. Ngoài ra phần Edit còn có thêm mẫu làm đẹp nhẹ áp vào bản xuất nếu chị muốn.</p>
+        </div>
+        <div class="faq">
+          <b>Bấm Tải về mà chưa thấy file về máy?</b>
+          <p>Nguyên nhân thường gặp nhất: link đang được mở <b>bên trong ứng dụng chat</b> (Zalo, Facebook, Messenger…) — trình duyệt trong các ứng dụng đó chặn tải file. Hãy bấm nút <b>⋯</b> trong ứng dụng đó → <b>“Mở bằng trình duyệt”</b> (Chrome/Safari) → mở lại link rồi tải. Trên <b>iPhone/iPad</b>, bấm Tải về sẽ mở bảng Chia sẻ — chọn <b>“Lưu video”</b> hoặc <b>“Lưu vào Tệp”</b>; nếu tải thẳng, file nằm trong app <b>Tệp → Tải về</b>. Ngoài ra, ngay dưới mỗi nút tải luôn có sẵn: <b>“Mở video trong tab mới để lưu”</b> và <b>“Lưu qua Chia sẻ…”</b>. Video vẫn nằm sẵn ở mục <b>Video gần đây</b> để tải lại bất cứ lúc nào.</p>
+        </div>
+        <div class="faq">
+          <b>Video lưu ở đâu?</b>
+          <p><b>5 video gần nhất</b> được app tự lưu ngay trên máy của chị, ở mục <b>Video gần đây</b> trong trang Quay video — thoát app rồi mở lại vẫn xem lại và tải về được, mỗi video ghi rõ giờ quay, khung 9:16 hay 16:9 và dung lượng. Muốn giữ lâu dài thì bấm <b>Tải về</b> để lưu hẳn vào máy. Video chỉ nằm trên thiết bị của chị, app không gửi lên máy chủ nào cả.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="login-overlay" id="loginOverlay" hidden>
+  <div class="login-card" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <h2 id="loginTitle">Video đã tải — mời bạn để lại thông tin (tuỳ chọn)</h2>
+    <p class="lead">Việc tải video <b>đã xong và không cần điền gì thêm</b>. Nếu bạn muốn, hãy để lại <b>họ tên và email</b> — <b>không cần mật khẩu</b> — để nhận <b>mẫu kịch bản hay</b> qua email và được hỗ trợ dùng app tốt hơn. Bạn có thể bỏ qua và tiếp tục quay / tải bình thường.</p>
+    <p class="invite-note">Đây là lời mời tuỳ chọn hiện <b>sau khi tải</b>. Bấm “Bỏ qua” là đóng lại ngay, không chặn quay hay tải.</p>
+    <p class="invite-note">Bản <b>HannahEdit V2</b> thử nghiệm: thông tin chỉ lưu trên máy này, <b>không gửi đi đâu</b>.</p>
+    <form id="loginForm" novalidate>
+      <label for="loginName">Họ và tên</label>
+      <input id="loginName" type="text" autocomplete="name" placeholder="Ví dụ: Nguyễn Thị Hoa" />
+      <label for="loginEmail">Email</label>
+      <input id="loginEmail" type="email" autocomplete="email" inputmode="email" placeholder="Ví dụ: hoa@gmail.com" />
+      <p class="login-error" id="loginError" hidden></p>
+      <button class="btn-primary login-submit" type="submit">Gửi thông tin</button>
+    </form>
+    <p class="login-note">Email chỉ dùng để gửi mẫu kịch bản và hỗ trợ bạn dùng app tốt hơn.</p>
+    <button class="login-later" id="loginLater" type="button">Bỏ qua — không cần điền</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =====================================================================
+     THU LEAD — ĐIỀN ENDPOINT VÀO ĐÂY KHI CÓ:
+     Dán link endpoint nhận đăng nhập (Google Apps Script / webhook…) vào
+     giữa hai dấu ngoặc kép của LEAD_ENDPOINT. App sẽ POST JSON
+     { name, email, login_at, video_count, source } tới địa chỉ đó mỗi khi
+     có người đăng nhập. Để trống "" thì app vẫn cho đăng nhập dùng tiếp
+     bình thường, lead được giữ trong localStorage (hàng chờ "leads_queue")
+     và tự gửi bù vào lần mở app sau khi đã điền endpoint.
+     ===================================================================== */
+  var LEAD_ENDPOINT = ""; // V2: ĐÃ TẮT gửi lead — bản thử nghiệm không POST tới endpoint Google Sheet của V1; biểu mẫu chỉ lưu cục bộ trên máy (hàng chờ -v2), không gửi đi đâu.
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  var camVideo=$("camVideo"), noCam=$("noCam"), camErr=$("camErr"),
+      recChip=$("recChip"), recTimeEl=$("recTime"),
+      prompter=$("prompter"), shade=$("shade"), scrollbox=$("scrollbox"), track=$("track"),
+      scriptInput=$("scriptInput"),
+      playBtn=$("playBtn"), playIcon=$("playIcon"), pauseIcon=$("pauseIcon"),
+      recBtn=$("recBtn"), countdownEl=$("countdown"),
+      speedRange=$("speedRange"), speedOut=$("speedOut"),
+      fontRange=$("fontRange"), fontOut=$("fontOut"),
+      shadeRange=$("shadeRange"), shadeOut=$("shadeOut"),
+      progFill=$("progFill"), readClock=$("readClock"),
+      toastEl=$("toast");
+
+  var SAMPLE = scriptInput.value;
+
+  /* ---------- state ---------- */
+  var stream=null, facing="user", mirrored=true, mirrorPreview=true;
+  var recorder=null, chunks=[], recStart=0, recTimer=null, lastBlobUrl=null, lastBlob=null, lastExt="webm", recActx=null;
+  var lastEditedBlob=null, lastEditedExt="webm";
+  var lastRecentId=null, lastEditedRecentId=null;   // id bản đã lưu trong Video gần đây của video đang hiện ở thẻ kết quả — để nút Xoá xoá đúng bản đó
+  var playing=false, offset=0, lastTs=null, rafId=null;
+  var speedMult=1;
+
+  function toast(msg){
+    toastEl.textContent=msg; toastEl.classList.add("show");
+    clearTimeout(toast._t); toast._t=setTimeout(function(){ toastEl.classList.remove("show"); },2600);
+  }
+  function fmt(sec){
+    sec=Math.max(0,Math.floor(sec));
+    return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
+  }
+  function fmt2(sec){
+    sec=Math.max(0,Math.floor(sec));
+    return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+  }
+
+  /* ---------- lời mời tuỳ chọn sau tải: sau 2 video, mời để lại name + email (không chặn) ---------- */
+  var FREE_VIDEO_LIMIT = 2;
+  var LS_USER_KEY = "user_profile-v2";   // { name, email, login_at }
+  var LS_COUNT_KEY = "video_count-v2";   // số video đã quay xong (có file để tải)
+  var LS_QUEUE_KEY = "leads_queue-v2";   // hàng chờ lead chưa gửi được lên endpoint
+  var currentVideoIndex = 0;          // thứ tự của video đang hiện ở thẻ kết quả
+  var inviteShownThisSession = false; // lời mời tuỳ chọn chỉ hiện 1 lần / phiên sau khi tải
+  var inviteDismissedThisSession = false;
+
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  var sessionUser=null;   // đăng nhập đã qua trong phiên này — cổng chỉ hỏi 1 lần/phiên, kể cả khi localStorage ghi không được
+  function getUser(){
+    if(sessionUser && sessionUser.email) return sessionUser;
+    try{ var u=JSON.parse(lsGet(LS_USER_KEY)||"null"); if(u && u.email){ sessionUser=u; return u; } }catch(e){}
+    return null;
+  }
+  function isLoggedIn(){ return !!getUser(); }
+  function getVideoCount(){
+    var n=parseInt(lsGet(LS_COUNT_KEY)||"0",10);
+    return isNaN(n) || n<0 ? 0 : n;
+  }
+  function incrementVideoCount(){
+    var n=getVideoCount()+1;
+    lsSet(LS_COUNT_KEY, String(n));
+    return n;
+  }
+  function readQueue(){
+    try{ var q=JSON.parse(lsGet(LS_QUEUE_KEY)||"[]"); return Array.isArray(q)? q : []; }catch(e){ return []; }
+  }
+  function queueLead(lead){
+    var q=readQueue(); q.push(lead); lsSet(LS_QUEUE_KEY, JSON.stringify(q));
+  }
+  function postLead(lead){
+    // Returns a Promise<boolean>: true = endpoint đã nhận, false = cần giữ lại ở hàng chờ.
+    if(!LEAD_ENDPOINT) return Promise.resolve(false);
+    try{
+      return fetch(LEAD_ENDPOINT,{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(lead)
+      }).then(function(r){ return !!r.ok; }).catch(function(){ return false; });
+    }catch(e){ return Promise.resolve(false); }
+  }
+  function sendLead(lead){
+    // Lỗi mạng / chưa có endpoint KHÔNG bao giờ chặn người dùng: giữ lead vào hàng chờ.
+    postLead(lead).then(function(sent){ if(!sent) queueLead(lead); });
+  }
+  function flushLeadQueue(){
+    // Mở app mà đã có endpoint thì gửi bù các lead còn chờ.
+    if(!LEAD_ENDPOINT) return;
+    var q=readQueue(); if(!q.length) return;
+    lsSet(LS_QUEUE_KEY, "[]");
+    q.forEach(function(lead){
+      postLead(lead).then(function(sent){ if(!sent) queueLead(lead); });
+    });
+  }
+  function updateGreeting(){
+    var u=getUser(), el=$("userGreeting");
+    if(u && u.name){
+      el.innerHTML="Xin chào, <b></b>";
+      el.querySelector("b").textContent=u.name;
+      el.hidden=false;
+    } else el.hidden=true;
+  }
+  function showLoginModal(){
+    // Lời mời TUỲ CHỌN — chỉ gọi SAU khi cú tải trực tiếp đã đi qua, không
+    // bao giờ gọi để chặn quay / tải.
+    $("loginError").hidden=true;
+    $("loginOverlay").hidden=false;
+    inviteShownThisSession=true;
+    setTimeout(function(){ var el=$("loginName"); if(el) el.focus(); },60);
+  }
+  function hideLoginModal(){
+    $("loginOverlay").hidden=true;
+  }
+  function shouldShowInvite(){
+    return !isLoggedIn() && !inviteShownThisSession && !inviteDismissedThisSession && getVideoCount()>=FREE_VIDEO_LIMIT;
+  }
+  function maybeShowInviteAfterDownload(){
+    if(!shouldShowInvite()) return;
+    // Chờ một nhịp để cú tải gốc của trình duyệt bắt đầu trước — lời mời
+    // không đứng giữa cú bấm và việc giao file.
+    setTimeout(function(){ if(shouldShowInvite()) showLoginModal(); }, 900);
+  }
+  function setDlDiag(id, text){
+    var el=$(id); if(!el) return;
+    el.hidden=false;
+    el.innerHTML="<b>Thông tin tải (bản thử):</b> ";
+    el.appendChild(document.createTextNode(text));
+  }
+  /* ---------- NHẬN DIỆN MÔI TRƯỜNG MỞ APP ----------
+     Điểm gãy còn lại sau khi đã khôi phục tải trực tiếp: khi link được mở
+     BÊN TRONG trình duyệt của ứng dụng chat (Zalo / Facebook / Messenger /
+     TikTok…) hoặc trên iPhone/iPad, cú bấm vào thẻ <a download> trỏ tới
+     blob thường bị môi trường đó NUỐT LẶNG — bấm có nhận, video vẫn lưu
+     trong app, nhưng file không bao giờ được giao xuống máy. Các môi
+     trường đó lại thường hỗ trợ bảng Chia sẻ kèm file (lưu vào Ảnh / Tệp)
+     — nên ở đó nút Tải về đi đường Chia sẻ, còn trình duyệt thường vẫn
+     giữ nguyên tải thẳng như bản đầu. */
+  function detectEnv(){
+    var ua = navigator.userAgent || "";
+    var inApp = "";
+    if(/Zalo/i.test(ua)) inApp = "Zalo";
+    else if(/FBAN|FBAV|FB_IAB/i.test(ua)) inApp = "Facebook";
+    else if(/Messenger/i.test(ua)) inApp = "Messenger";
+    else if(/Instagram/i.test(ua)) inApp = "Instagram";
+    else if(/TikTok|musical_ly|Bytedance/i.test(ua)) inApp = "TikTok";
+    else if(/Line\//i.test(ua)) inApp = "LINE";
+    else if(/;\s*wv\)/.test(ua)) inApp = "một ứng dụng khác";
+    var iOS = /iP(hone|ad|od)/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    return { ua: ua, inApp: inApp, iOS: iOS };
+  }
+  var ENV = detectEnv();
+  function envLabel(){
+    if(ENV.inApp) return "mở trong ứng dụng " + ENV.inApp + " (hay chặn tải file)";
+    if(ENV.iOS) return "iPhone/iPad";
+    return "trình duyệt thường";
+  }
+  /* ---------- CÀI APP VỀ MÁY (PWA / Thêm vào Màn hình chính) ----------
+     Mục tiêu của chị: có biểu tượng HannahEdit ngoài màn hình chính, chạm
+     là mở thẳng app, khỏi tìm lại link và khỏi qua Zalo.
+     - Android Chrome hỗ trợ hộp thoại cài gốc: bắt sự kiện
+       beforeinstallprompt TRƯỚC khi nó bị trình duyệt bỏ qua, giữ lại và
+       chỉ mở hộp thoại cài ngay trong cú bấm nút "Cài app về máy ngay".
+     - iPhone/iPad không có hộp thoại cài: hiện đúng 3 bước Chia sẻ →
+       "Thêm vào Màn hình chính".
+     - Đang mở BÊN TRONG Zalo/Facebook… thì không cài được tại chỗ: bước 1
+       luôn là ⋯ → "Mở bằng trình duyệt" (Chrome/Safari) rồi mới cài.
+     - Đã cài rồi (mở từ biểu tượng, display-mode: standalone) thì nút cài
+       ẩn hẳn, chỉ còn dòng xác nhận nhỏ, không rủ cài nữa.
+     - Giao diện GỌN theo yêu cầu của chị: mặc định chỉ hiện một nút nhỏ
+       “↓ Cài app” ở đầu trang; bấm nút mới xổ panel hướng dẫn (Android
+       Chrome có hộp thoại cài gốc thì gọi hộp thoại luôn, không xổ
+       panel), panel có nút “Thu gọn” để đóng lại. */
+  var deferredInstallPrompt = null;
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    refreshInstallUI();
+  });
+  window.addEventListener("appinstalled", function(){
+    deferredInstallPrompt = null;
+    refreshInstallUI(true);
+  });
+  function isStandalone(){
+    try{
+      if(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
+    }catch(e){}
+    return window.navigator.standalone === true;
+  }
+  function installStepsHTML(){
+    var openFirst = ENV.inApp
+      ? "<li>Chị đang mở HannahEdit <b>bên trong ứng dụng " + ENV.inApp + "</b> — trong này không cài được app. Bấm nút <b>⋯</b> (hoặc nút Chia sẻ trang) trong " + ENV.inApp + " → chọn <b>“Mở bằng trình duyệt”</b> để mở sang Chrome/Safari, rồi làm tiếp các bước dưới đây.</li>"
+      : "";
+    if(ENV.iOS){
+      return openFirst +
+        "<li>Bấm nút <b>Chia sẻ</b> (hình vuông có mũi tên hướng lên) ở thanh dưới của Safari.</li>" +
+        "<li>Cuộn xuống và chọn <b>“Thêm vào Màn hình chính”</b>.</li>" +
+        "<li>Bấm <b>“Thêm”</b> ở góc phải — biểu tượng HannahEdit hiện ngay ngoài màn hình chính, từ nay chạm vào là mở app.</li>";
+    }
+    return openFirst +
+      "<li>Bấm menu <b>⋮</b> ở góc phải trên của Chrome.</li>" +
+      "<li>Chọn <b>“Cài đặt ứng dụng”</b> (nếu máy ghi “Thêm vào màn hình chính” thì chọn dòng đó).</li>" +
+      "<li>Bấm <b>Cài đặt</b> khi máy hỏi — biểu tượng HannahEdit hiện ngay ngoài màn hình chính, từ nay chạm vào là mở app.</li>";
+  }
+  function installPanelOpen(){
+    var panel = $("installPanel");
+    return !!(panel && !panel.hidden);
+  }
+  function setInstallPanel(open){
+    var panel = $("installPanel"), btn = $("installBtn");
+    if(panel) panel.hidden = !open;
+    if(btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  function refreshInstallUI(justInstalled){
+    var card = $("installCard"); if(!card) return;
+    var btn = $("installBtn"), panel = $("installPanel"),
+        steps = $("installSteps"), done = $("installDone"), barText = $("installBarText");
+    if(isStandalone() || justInstalled){
+      // Đã cài (đang mở từ biểu tượng ngoài màn hình chính): ẩn hẳn nút
+      // cài và panel, chỉ còn dòng xác nhận nhỏ — không rủ cài nữa.
+      if(btn) btn.hidden = true;
+      if(panel) panel.hidden = true;
+      if(barText) barText.hidden = true;
+      if(done) done.hidden = false;
+      return;
+    }
+    if(done) done.hidden = true;
+    if(barText) barText.hidden = false;
+    // Mặc định CHỈ hiện nút nhỏ “↓ Cài app” — luôn hiện ở mọi trạng thái,
+    // không chờ sự kiện beforeinstallprompt (ở Zalo/iPhone sự kiện đó
+    // không bao giờ tới, chờ là người dùng không thấy nút đâu cả). Panel
+    // hướng dẫn giữ nguyên trạng thái xổ/thu hiện tại.
+    if(btn) btn.hidden = false;
+    if(steps) steps.innerHTML = installStepsHTML();
+  }
+  (function initInstallCard(){
+    var btn = $("installBtn"), closeBtn = $("installCloseBtn"), panel = $("installPanel");
+    if(btn){
+      btn.addEventListener("click", function(){
+        if(!deferredInstallPrompt){
+          // Không có hộp thoại cài gốc (đang mở trong Zalo/Facebook,
+          // iPhone/iPad, hoặc Chrome chưa cấp hộp thoại): bấm nút là xổ /
+          // thu panel hướng dẫn ngay bên dưới nút — các bước đã tự thay
+          // theo đúng máy và môi trường đang mở (trong Zalo thì bước 1 là
+          // mở sang trình duyệt; Android thì menu ⋮ → “Cài đặt ứng dụng”;
+          // iPhone thì Chia sẻ → “Thêm vào Màn hình chính”).
+          var nowOpen = !installPanelOpen();
+          setInstallPanel(nowOpen);
+          if(nowOpen && panel && panel.scrollIntoView) panel.scrollIntoView({behavior:"smooth", block:"nearest"});
+          return;
+        }
+        var promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        // Mở hộp thoại cài gốc của Chrome: đây là phương thức của sự kiện
+        // beforeinstallprompt (API cài PWA), KHÔNG phải hộp thoại
+        // window.prompt — lấy tham chiếu hàm rồi gọi với đúng sự kiện.
+        var showNativeInstall = promptEvent.prompt;
+        showNativeInstall.call(promptEvent);
+        if(promptEvent.userChoice){
+          promptEvent.userChoice.then(function(choice){
+            if(choice && choice.outcome === "accepted"){
+              refreshInstallUI(true);
+              toast("Đã cài HannahEdit — từ nay chạm biểu tượng ngoài màn hình chính là mở app.");
+            } else {
+              // Người dùng vừa đóng hộp thoại cài của máy: xổ panel hướng
+              // dẫn cách cài qua menu Chrome để còn đường tự cài tiếp.
+              refreshInstallUI();
+              setInstallPanel(true);
+            }
+          }, function(){ refreshInstallUI(); setInstallPanel(true); });
+        }
+      });
+    }
+    if(closeBtn){
+      closeBtn.addEventListener("click", function(){ setInstallPanel(false); });
+    }
+    refreshInstallUI();
+  })();
+  function diagText(source, blob){
+    var parts=[];
+    parts.push(new Date().toLocaleTimeString("vi-VN"));
+    parts.push("nút: "+source);
+    if(blob && blob.size>0){
+      parts.push("file có sẵn "+(blob.size/1048576).toFixed(2)+" MB");
+      parts.push("định dạng "+(blob.type||"không rõ"));
+    } else parts.push("CHƯA có file blob");
+    parts.push("video số "+Math.max(currentVideoIndex, getVideoCount()));
+    parts.push(isLoggedIn() ? "đã gửi thông tin" : "chưa gửi thông tin (không chặn tải)");
+    parts.push("môi trường: "+envLabel());
+    try{ parts.push("chia sẻ file: "+(shareFileSupported() ? "có" : "không")); }catch(e){}
+    try{ parts.push(navigator.userAgent.slice(0,90)); }catch(e){}
+    return parts.join(" · ");
+  }
+  $("loginLater").addEventListener("click", function(){ inviteDismissedThisSession=true; hideLoginModal(); });
+  $("loginOverlay").addEventListener("click", function(e){ if(e.target===this){ inviteDismissedThisSession=true; hideLoginModal(); } });
+  $("loginForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name=$("loginName").value.trim().replace(/\s+/g," ");
+    var email=$("loginEmail").value.trim();
+    var err=$("loginError");
+    function fail(msg){ err.textContent=msg; err.hidden=false; }
+    if(name.length<2){ fail("Bạn nhập họ tên giúp nhé."); $("loginName").focus(); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ fail("Email chưa đúng định dạng — bạn kiểm tra lại giúp nhé (ví dụ: hoa@gmail.com)."); $("loginEmail").focus(); return; }
+    err.hidden=true;
+    var lead={ name:name, email:email, login_at:new Date().toISOString(), video_count:getVideoCount(), source:"HannahEdit V2" };
+    sessionUser={ name:name, email:email, login_at:lead.login_at };
+    lsSet(LS_USER_KEY, JSON.stringify(sessionUser));
+    sendLead(lead);
+    hideLoginModal();
+    updateGreeting();
+    toast("Cảm ơn bạn! Đã ghi nhận thông tin — video của bạn đã tải ở bước trước rồi.");
+  });
+  // TẢI TRỰC TIẾP (khôi phục cơ chế bản đầu): nút tải KHÔNG bị cổng biểu mẫu
+  // chặn nữa. Nút đã được nạp sẵn URL blob của đúng video ngay từ lúc quay
+  // xong / xuất xong — cú bấm thật đi thẳng bằng cơ chế gốc của thẻ
+  // <a download>, không preventDefault khi có file, không sửa href giữa cú
+  // bấm nếu đã nạp đúng, không bấm giả lên thẻ tạm. Biểu mẫu nay là lời mời
+  // tuỳ chọn hiện SAU khi tải (maybeShowInviteAfterDownload), không đứng
+  // giữa cú bấm và file.
+  ["downloadLink","editedDownload"].forEach(function(id){
+    $(id).addEventListener("click", function(e){
+      var blob = id==="downloadLink" ? lastBlob : lastEditedBlob;
+      var ext  = id==="downloadLink" ? lastExt : lastEditedExt;
+      var diagId = id==="downloadLink" ? "dlDiagRaw" : "dlDiagEdited";
+      if(blob && blob.size>0){
+        if(useShareSavePath()){
+          // Môi trường chặn tải blob (mở trong ứng dụng chat / iPhone):
+          // cú bấm này mở bảng Chia sẻ kèm đúng file video để lưu vào
+          // Ảnh / Tệp — đường duy nhất giao được file xuống máy ở đó.
+          e.preventDefault();
+          shareSaveBlob(blob, (id==="downloadLink" ? "video-nhac-chu." : "video-da-edit.") + ext, diagId, id);
+          maybeShowInviteAfterDownload();
+          return;
+        }
+        if(!anchorArmedFor(this, blob)){
+          armAnchorDownload(this, blob, (id==="downloadLink" ? "video-nhac-chu." : "video-da-edit.") + ext);
+          setDlDiag(diagId, diagText(id, blob)+" · nút vừa được nạp lại URL trong cú bấm này");
+        } else {
+          setDlDiag(diagId, diagText(id, blob)+" · nút đã nạp sẵn URL từ trước, cú bấm đi thẳng");
+        }
+        this.classList.remove("dl-ready");
+        toast("Đang tải video về máy…");
+        maybeShowInviteAfterDownload();
+      } else {
+        e.preventDefault();
+        setDlDiag(diagId, diagText(id, blob)+" · bấm nhưng chưa có file — hãy quay / xuất video trước");
+        toast("Chưa thấy file video để tải — chị mở mục Video gần đây, bấm Xem rồi bấm ⬇ Tải video này về nhé.");
+      }
+    });
+  });
+
+  /* ---------- script -> track ---------- */
+  function maxOffset(){
+    return Math.max(0, track.scrollHeight - scrollbox.clientHeight);
+  }
+  function renderScript(){
+    track.textContent = scriptInput.value.trim() ? scriptInput.value : "（Chưa có kịch bản — dán lời thoại vào ô số 1）";
+    var words = scriptInput.value.trim() ? scriptInput.value.trim().split(/\s+/).length : 0;
+    $("wordCount").textContent = words;
+    updateEta(words);
+    clampOffset();
+    drawProgress();
+  }
+  function updateEta(words){
+    words = words || (scriptInput.value.trim()? scriptInput.value.trim().split(/\s+/).length : 0);
+    var pxPerSec = parseFloat(speedRange.value)*speedMult;
+    // Estimate from geometry: seconds to scroll the whole track at current speed
+    var mo = maxOffset();
+    var secs = pxPerSec>0 ? mo/pxPerSec : 0;
+    $("etaRead").textContent = fmt(secs);
+    speedOut.textContent = Math.round(pxPerSec) + " px/giây";
+  }
+  function clampOffset(){
+    var mo=maxOffset();
+    if(offset>mo) offset=mo;
+    if(offset<0) offset=0;
+    applyOffset();
+  }
+  function applyOffset(){
+    track.style.transform = "translateY(" + (-offset) + "px)" + ($("mirrorTextChk").checked ? " scaleX(-1)" : "");
+  }
+  function drawProgress(){
+    var mo=maxOffset();
+    progFill.style.width = (mo>0 ? (offset/mo*100) : 0) + "%";
+    var pxPerSec = parseFloat(speedRange.value)*speedMult;
+    readClock.textContent = fmt(pxPerSec>0 ? offset/pxPerSec : 0);
+  }
+
+  /* ---------- scrolling engine ---------- */
+  function tick(ts){
+    if(!playing) return;
+    if(lastTs==null) lastTs=ts;
+    var dt=(ts-lastTs)/1000; lastTs=ts;
+    offset += parseFloat(speedRange.value)*speedMult*dt;
+    var mo=maxOffset();
+    if(offset>=mo){
+      offset=mo; applyOffset(); drawProgress(); setPlaying(false);
+      toast("Đã đọc hết kịch bản");
+      return;
+    }
+    applyOffset(); drawProgress();
+    rafId=requestAnimationFrame(tick);
+  }
+  function setPlaying(on){
+    playing=on; lastTs=null;
+    playIcon.style.display = on? "none":"block";
+    pauseIcon.style.display = on? "block":"none";
+    if(on){ rafId=requestAnimationFrame(tick); }
+    else if(rafId){ cancelAnimationFrame(rafId); rafId=null; }
+  }
+  playBtn.addEventListener("click", function(){
+    if(!scriptInput.value.trim()){ toast("Hãy dán kịch bản vào ô số 1 trước nhé"); scriptInput.focus(); return; }
+    if(!playing && offset>=maxOffset()-1) offset=0;
+    setPlaying(!playing);
+  });
+  $("restartBtn").addEventListener("click", function(){ offset=0; applyOffset(); drawProgress(); });
+  $("tapTopBtn").addEventListener("click", function(){ offset=0; applyOffset(); drawProgress(); toast("Đã đưa chữ về đầu"); });
+  scrollbox.addEventListener("click", function(){ /* tap stage text area toggles via play button only; keep simple */ });
+
+  // Manual scrub: drag on the prompter to reposition text
+  (function(){
+    var dragging=false, startY=0, startOff=0;
+    prompter.style.pointerEvents="auto";
+    prompter.addEventListener("pointerdown", function(e){ dragging=true; startY=e.clientY; startOff=offset; prompter.setPointerCapture(e.pointerId); });
+    prompter.addEventListener("pointermove", function(e){ if(!dragging) return; offset=startOff+(startY-e.clientY); clampOffset(); drawProgress(); });
+    prompter.addEventListener("pointerup", function(){ dragging=false; });
+    prompter.addEventListener("pointercancel", function(){ dragging=false; });
+  })();
+
+  /* ---------- controls ---------- */
+  speedRange.addEventListener("input", function(){ updateEta(); drawProgress(); });
+  fontRange.addEventListener("input", function(){
+    track.style.fontSize = fontRange.value+"px";
+    fontOut.textContent = fontRange.value+" px";
+    renderScript();
+  });
+  shadeRange.addEventListener("input", function(){
+    shade.style.opacity = shadeRange.value/100;
+    shadeOut.textContent = shadeRange.value+"%";
+  });
+  $("swatches").addEventListener("click", function(e){
+    var b=e.target.closest(".swatch"); if(!b) return;
+    document.querySelectorAll(".swatch").forEach(function(s){ s.classList.remove("sel"); });
+    b.classList.add("sel");
+    track.style.color=b.dataset.color;
+  });
+  $("posSeg").addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    document.querySelectorAll("#posSeg button").forEach(function(s){ s.classList.remove("sel"); });
+    b.classList.add("sel");
+    prompter.classList.remove("pos-top","pos-center","pos-bottom");
+    prompter.classList.add(b.dataset.pos);
+    clampOffset();
+  });
+  document.querySelectorAll(".spd").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".spd").forEach(function(s){ s.classList.remove("active"); });
+      b.classList.add("active");
+      speedMult=parseFloat(b.dataset.mult);
+      updateEta(); drawProgress();
+    });
+  });
+  $("mirrorTextChk").addEventListener("change", applyOffset);
+  $("guideChk").addEventListener("change", function(){
+    document.querySelector(".guide").style.display = this.checked? "block":"none";
+  });
+  scriptInput.addEventListener("input", renderScript);
+  $("loadSampleBtn").addEventListener("click", function(){ scriptInput.value=SAMPLE; offset=0; renderScript(); toast("Đã nạp bài mẫu"); });
+  $("clearBtn").addEventListener("click", function(){ scriptInput.value=""; offset=0; renderScript(); scriptInput.focus(); });
+  $("pasteBtn").addEventListener("click", function(){
+    if(navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(t){
+        if(t){ scriptInput.value=t; offset=0; renderScript(); toast("Đã dán kịch bản"); }
+        else toast("Bộ nhớ tạm đang trống");
+      }).catch(function(){ toast("Trình duyệt chưa cho đọc bộ nhớ tạm — chị dán tay bằng Ctrl+V nhé"); });
+    } else toast("Trình duyệt không hỗ trợ — chị dán tay bằng Ctrl+V nhé");
+  });
+
+  /* ---------- camera ---------- */
+  var camHelp=$("camHelp"), videoOnly=false, camBusy=false;
+  function showCamError(title, helpHtml){
+    noCam.style.display="flex";
+    camErr.hidden=false;
+    camErr.textContent=title;
+    if(helpHtml){ camHelp.hidden=false; camHelp.innerHTML=helpHtml; }
+    else camHelp.hidden=true;
+    $("startCamBtn").textContent="Thử mở lại camera";
+    $("startCamSilentBtn").hidden=false;
+  }
+  function camErrorInfo(err){
+    var name=(err && err.name) || "";
+    if(name==="NotAllowedError" || name==="SecurityError"){
+      return {
+        title:"Trình duyệt chưa được cấp quyền camera/micro nên chưa mở được.",
+        help:"Cách cấp quyền rồi bấm <b>Thử mở lại camera</b>:<br>" +
+             "• <b>Trên máy tính (Chrome/Edge):</b> bấm biểu tượng <b>ổ khóa</b> (hoặc nút chỉnh) ở đầu thanh địa chỉ → mục <b>Camera</b> và <b>Micro</b> → chọn <b>Cho phép</b> → tải lại trang nếu trình duyệt yêu cầu.<br>" +
+             "• <b>iPhone (Safari):</b> bấm chữ <b>aA</b> ở thanh địa chỉ → <b>Cài đặt trang web</b> → Camera và Micro → <b>Cho phép</b>.<br>" +
+             "• <b>Android (Chrome):</b> bấm <b>⋮</b> → <b>Cài đặt</b> → <b>Cài đặt trang web</b> → Camera/Micro → <b>Cho phép</b>.<br>" +
+             "Nếu vẫn kẹt, bấm nút <b>“Mở camera trước, chưa cần micro”</b> bên dưới để mở hình trước."
+      };
+    }
+    if(name==="NotFoundError" || name==="OverconstrainedError" || name==="DevicesNotFoundError"){
+      return { title:"Không tìm thấy camera trên máy này.", help:"Trên máy tính: kiểm tra webcam đã cắm/bật chưa, và Windows/macOS đã cho trình duyệt dùng camera chưa (Cài đặt → Quyền riêng tư → Camera). Đóng các app đang dùng camera (Zoom, Teams…) rồi bấm <b>Thử mở lại camera</b> nhé." };
+    }
+    if(name==="NotReadableError" || name==="TrackStartError" || name==="AbortError"){
+      return { title:"Camera đang bị một app khác giữ (ví dụ đang gọi Zalo/Facebook).", help:"Chị tắt hẳn cuộc gọi/app đó, quay lại đây bấm <b>Thử mở lại camera</b> là mở được." };
+    }
+    return { title:"Chưa mở được camera ("+(name||"lỗi không rõ")+").", help:"Chị bấm <b>Thử mở lại camera</b>; nếu trình duyệt hiện hộp hỏi quyền thì chọn <b>Cho phép</b> nhé." };
+  }
+  function onCamReady(s){
+    stream=s;
+    camVideo.srcObject=s;
+    var p=camVideo.play(); if(p && p.catch) p.catch(function(){});
+    noCam.style.display="none";
+    var hasAudio=s.getAudioTracks().length>0;
+    camErr.hidden=true; camHelp.hidden=true;
+    applyMirror();
+    stageCanvas.hidden=false;
+    startDrawLoop();
+    if(!hasAudio) toast("Đã mở được camera nhưng chưa có tiếng — micro chưa được cấp quyền. Chị cấp quyền micro để quay có tiếng nhé.");
+  }
+  function startCamera(forceVideoOnly){
+    if(camBusy) return;
+    if(forceVideoOnly) videoOnly=true;
+    if(!window.isSecureContext){
+      showCamError("Trang chưa chạy ở chế độ bảo mật (https) nên trình duyệt chặn camera.",
+        "Chị mở trang qua link chính thức của app (https) rồi bấm <b>Thử mở lại camera</b> nhé.");
+      return;
+    }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      showCamError("Trình duyệt này không hỗ trợ mở camera trong trang web.",
+        "Chị mở trang bằng <b>Chrome</b> (Android) hoặc <b>Safari</b> (iPhone) bản mới nhất rồi thử lại nhé.");
+      return;
+    }
+    // Stop any previous stream BEFORE requesting a new one — several phones
+    // refuse a second camera request while the old track is still held.
+    if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream=null; camVideo.srcObject=null; }
+    camBusy=true;
+    camErr.hidden=true; camHelp.hidden=true;
+    var baseVideo={ facingMode:facing, width:{ideal:1920}, height:{ideal:1080} };
+    // Fallback ladder: if the mic is denied/unavailable the combined request
+    // fails entirely, so retry video-only instead of giving up on the camera.
+    var attempts = videoOnly
+      ? [ {video:baseVideo, audio:false}, {video:true, audio:false} ]
+      : [ {video:baseVideo, audio:true}, {video:baseVideo, audio:false}, {video:true, audio:false} ];
+    var lastErr=null;
+    (function attempt(i){
+      if(i>=attempts.length){
+        camBusy=false;
+        var info=camErrorInfo(lastErr);
+        showCamError(info.title, info.help);
+        return;
+      }
+      navigator.mediaDevices.getUserMedia(attempts[i]).then(function(s){
+        camBusy=false;
+        onCamReady(s);
+      }).catch(function(err){
+        lastErr=err;
+        // Permission denied for camera itself will fail every retry the same
+        // way, but a mic-only denial succeeds on the video-only attempt.
+        attempt(i+1);
+      });
+    })(0);
+  }
+  function applyMirror(){
+    mirrored = (facing==="user") ? !$("mirrorBtn").classList.contains("off") : false;
+    // Front camera preview is mirrored by default (like CapCut); mirror button toggles it.
+    var wantMirror = facing==="user" && !$("mirrorBtn").dataset.unmirror;
+    mirrorPreview = !!wantMirror;
+    camVideo.classList.toggle("mirrored", !!wantMirror);
+  }
+  $("startCamBtn").addEventListener("click", function(){ startCamera(false); });
+  $("startCamSilentBtn").addEventListener("click", function(){ startCamera(true); });
+  $("flipCamBtn").addEventListener("click", function(){
+    facing = facing==="user" ? "environment" : "user";
+    if(stream) startCamera(); else toast(facing==="user"?"Sẽ dùng camera trước":"Sẽ dùng camera sau");
+  });
+  $("mirrorBtn").addEventListener("click", function(){
+    if($("mirrorBtn").dataset.unmirror){ delete $("mirrorBtn").dataset.unmirror; this.classList.remove("active"); }
+    else { $("mirrorBtn").dataset.unmirror="1"; this.classList.add("active"); }
+    applyMirror();
+  });
+
+  /* =====================================================================
+     CANVAS PIPELINE — tỉ lệ khung hình + làm đẹp khi quay kiểu TikTok.
+     Hình camera được vẽ qua canvas ở ĐÚNG tỉ lệ đã chọn (9:16 = 1080×1920,
+     16:9 = 1920×1080, thu khung 0.85 + nền mờ lấp đầy kiểu Reel). Canvas này vừa là hình xem
+     trước trên sân khấu, vừa là nguồn để quay — nên hiệu ứng làm đẹp thấy
+     lúc quay cũng chính là hiệu ứng trong bản ghi. Chữ nhắc là lớp phủ DOM
+     riêng, không bao giờ bị vẽ vào canvas.
+     ===================================================================== */
+  var stageCanvas=$("stageCanvas");
+  var sctx=stageCanvas.getContext("2d");
+  var blurCanvas=document.createElement("canvas"), bctx=blurCanvas.getContext("2d");
+  var bgCanvas=document.createElement("canvas"), bgctx=bgCanvas.getContext("2d");
+  var warpCanvas=document.createElement("canvas"), wctx=warpCanvas.getContext("2d");
+
+  /* ----- A) chọn tỉ lệ khung hình ----- */
+  var ratioState={key:"916", w:1080, h:1920, label:"9:16"};
+  var lastRecRatio={w:1080, h:1920, label:"9:16"};
+  function setRatio(key){
+    ratioState = key==="169"
+      ? {key:"169", w:1920, h:1080, label:"16:9"}
+      : {key:"916", w:1080, h:1920, label:"9:16"};
+    stageCanvas.width=ratioState.w;
+    stageCanvas.height=ratioState.h;
+    if(typeof faceBox!=="undefined"){ faceBox=null; faceConf=0; }
+    $("stage").classList.toggle("wide", key==="169");
+    $("ratio916").classList.toggle("sel", key!=="169");
+    $("ratio169").classList.toggle("sel", key==="169");
+  }
+  $("ratio916").addEventListener("click", function(){ setRatio("916"); });
+  $("ratio169").addEventListener("click", function(){ setRatio("169"); });
+  function setRatioLocked(on){
+    $("ratio916").disabled=on;
+    $("ratio169").disabled=on;
+  }
+  setRatio("916");
+
+  /* ----- B) làm đẹp khi quay kiểu TikTok -----
+     Hàng hiệu ứng dưới khung quay: bấm chọn preset TRƯỚC khi quay, áp ngay
+     lên hình xem trước; bản ghi dùng đúng preset đang chọn vì quay từ chính
+     canvas này. Mỗi preset là một bộ thông số canvas riêng (mịn da / nâng
+     sáng / sắc hồng ấm / bão hoà vùng mặt / má hồng / glow), và
+     thanh trượt "Mức làm đẹp" chỉnh mạnh–nhẹ quanh preset đó. */
+  var BEAUTY_PRESETS={
+    off:    null,
+    natural:{ label:"Tự nhiên",    smooth:[[3,0.16],[6,0.09]],           lift:0.05, warm:0.35, warmCol:"255,170,145", sat:0.05, faceSat:0.10, blush:0.05, glow:0.05 },
+    mjn85:  { label:"TikTok MJn85", smooth:[[3,0.28],[6,0.18],[10,0.12]], lift:0.10, warm:0.80, warmCol:"255,148,132", sat:0.13, faceSat:0.16, blush:0.10, glow:0.13 },
+    peach:  { label:"Hồng đào",     smooth:[[3,0.26],[6,0.17],[10,0.11]], lift:0.09, warm:0.95, warmCol:"255,128,140", sat:0.16, faceSat:0.20, blush:0.14, glow:0.12 },
+    clear:  { label:"Sáng trong",   smooth:[[3,0.30],[6,0.20],[10,0.12]], lift:0.16, warm:0.25, warmCol:"255,190,175", sat:0.06, faceSat:0.10, blush:0.04, glow:0.19 },
+    bold:   { label:"Nổi bật",      smooth:[[3,0.34],[6,0.22],[10,0.14]], lift:0.12, warm:0.90, warmCol:"255,140,128", sat:0.22, faceSat:0.24, blush:0.15, glow:0.16 }
+  };
+  var recBeautyOn=true, recBeautyLevel=50, recBeautyPreset="mjn85";
+  var recBright=0;   // Độ sáng người dùng chỉnh thêm: -30..+50 (%), 0 = giữ hình hiện tại
+  var recBeautyToggle=$("recBeautyToggle"), recBeautyRange=$("recBeautyRange");
+  function markFxSel(){
+    document.querySelectorAll(".fx-btn").forEach(function(b){
+      b.classList.toggle("sel", b.dataset.fx===recBeautyPreset);
+    });
+  }
+  function syncRecBeauty(){
+    recBeautyOn=recBeautyToggle.checked && recBeautyPreset!=="off";
+    recBeautyLevel=parseInt(recBeautyRange.value,10)||0;
+    $("recBeautyOut").textContent=recBeautyRange.value+"%";
+    var f=$("featRecBeauty");
+    f.classList.toggle("off", !recBeautyOn);
+    f.classList.toggle("on", recBeautyOn);
+    f.querySelector(".feat-state").textContent = recBeautyOn ? "Đang bật" : "Đang tắt";
+    var p=BEAUTY_PRESETS[recBeautyPreset];
+    $("beautyAccMeta").textContent = recBeautyOn && p ? p.label+" · mức "+recBeautyLevel+"%" : "Đang tắt";
+  }
+  function setBeautyPreset(name){
+    recBeautyPreset=name;
+    if(name==="off"){ recBeautyToggle.checked=false; }
+    else { recBeautyToggle.checked=true; }
+    markFxSel();
+    syncRecBeauty();
+    var p=BEAUTY_PRESETS[name];
+    toast(name==="off" ? "Đã tắt làm đẹp — quay bằng mặt thật" : "Đã chọn hiệu ứng "+(p?p.label:name)+" — bấm quay là dùng hiệu ứng này");
+  }
+  $("fxBar").addEventListener("click", function(e){
+    var b=e.target.closest(".fx-btn"); if(!b) return;
+    setBeautyPreset(b.dataset.fx);
+  });
+  recBeautyToggle.addEventListener("change", function(){
+    if(!this.checked){ recBeautyPreset="off"; markFxSel(); }
+    else if(recBeautyPreset==="off"){ recBeautyPreset="mjn85"; markFxSel(); }
+    syncRecBeauty();
+  });
+  recBeautyRange.addEventListener("input", syncRecBeauty);
+  // Thanh Độ sáng: kéo là hình xem trước đổi ngay (vòng vẽ đọc recBright mỗi
+  // khung hình), và vì bản quay lấy thẳng từ canvas này nên mức đã chọn nằm
+  // luôn trong video xuất — không phụ thuộc bật/tắt trang điểm.
+  $("brightRange").addEventListener("input", function(){
+    recBright=parseInt(this.value,10)||0;
+    $("brightOut").textContent = recBright===0 ? "Như hiện tại" : (recBright>0 ? "+"+recBright+"%" : recBright+"%");
+  });
+  // Chuỗi lọc độ sáng cho hình chính. Tăng sáng đi kèm giảm tương phản rất
+  // nhẹ để vùng vốn đã sáng (áo trắng, nền sáng) không bị cháy trắng khi kéo
+  // lên; giảm sáng thì chỉ hạ brightness thuần.
+  function brightFilterPart(){
+    var b=recBright/100;
+    if(!b) return "";
+    var s="brightness("+r2(1+b)+")";
+    if(b>0) s+=" contrast("+r2(1-0.12*b)+")";
+    return s;
+  }
+  markFxSel();
+  syncRecBeauty();
+
+  /* ----- accordion Trang điểm: mặc định thu gọn, bấm tiêu đề mới xổ ra ----- */
+  $("beautyAccHead").addEventListener("click", function(){
+    var body=$("beautyAccBody");
+    var open = body.hidden;
+    body.hidden = !open;
+    $("beautyCard").classList.toggle("open", open);
+    this.setAttribute("aria-expanded", String(open));
+  });
+
+  // Mịn da: thu nhỏ khung hình rồi phóng lại = làm mờ mềm, phủ lên bản gốc
+  // với độ trong suốt vừa phải — phủ nhiều lớp cho da láng mà vẫn tự nhiên.
+  function smoothPass(scale, alpha){
+    var W=stageCanvas.width, H=stageCanvas.height;
+    var bw=Math.max(2, Math.round(W/scale)), bh=Math.max(2, Math.round(H/scale));
+    if(blurCanvas.width!==bw || blurCanvas.height!==bh){ blurCanvas.width=bw; blurCanvas.height=bh; }
+    bctx.drawImage(stageCanvas, 0, 0, bw, bh);
+    sctx.save();
+    sctx.globalAlpha=alpha;
+    sctx.drawImage(blurCanvas, 0, 0, W, H);
+    sctx.restore();
+  }
+  /* ----- hiệu năng: máy yếu thì tự bớt lớp xử lý -----
+     Đo nhịp khung hình thực tế trong vòng vẽ; khung càng chậm, perfTier
+     càng tăng và các lớp nặng (mịn da lớp 3, bão hoà vùng mặt, glow) lần
+     lượt được bỏ qua để hình vẫn mượt, không giật thấy rõ. */
+  var perfTier=0, perfEma=16, perfCool=0, perfLast=0;
+
+  /* ----- theo dõi khuôn mặt cho các lớp bám điểm (bão hoà vùng mặt + má hồng) -----
+     Hai lớp này PHẢI biết mặt đang ở đâu và to cỡ nào. Trước đây chúng neo cố
+     định giữa khung (tâm mặt giả định ở 34% chiều cao, bán kính cố định): mặt
+     gần thì khớp, nhưng để máy xa — mặt nhỏ lại và lệch khỏi điểm neo — là vệt
+     bão hoà/má hồng trượt khỏi má và môi, nhìn méo hẳn. Nay dùng FaceDetector
+     của trình duyệt (nếu có) để bám theo khung mặt thật trong không gian
+     canvas (đã tính cả khung thu 0.85 và lật gương), làm mượt theo thời gian.
+     Độ tin cậy = độ tươi của lần bắt được mặt gần nhất × hệ số kích thước
+     mặt: mặt càng nhỏ (để máy càng xa) hệ số càng giảm về 0; không bắt được
+     mặt hoặc trình duyệt không hỗ trợ thì hai lớp bám điểm TẮT hẳn — chỉ còn
+     các lớp toàn khung (mịn da, nâng sáng, phủ hồng ấm, glow) vốn không phụ
+     thuộc vị trí nên an toàn ở mọi cự ly. Cùng một canvas này vừa là hình xem
+     trước vừa là nguồn quay, nên bản ghi ra cũng được sửa y hệt xem trước. */
+  var faceBox=null;        // {x,y,w,h} trong toạ độ canvas, đã làm mượt
+  var faceConf=0;          // 0..1 — độ tươi của việc theo dõi
+  var faceDetector=null, faceDetectTried=false, faceDetectBusy=false;
+
+  function mapVideoBoxToCanvas(b){
+    var v=camVideo, vw=v.videoWidth, vh=v.videoHeight;
+    if(!vw || !vh) return null;
+    var W=stageCanvas.width, H=stageCanvas.height;
+    var sc=Math.min(W/vw, H/vh)*FRAME_ZOOM;
+    var ox=(W-vw*sc)/2, oy=(H-vh*sc)/2;
+    var x1=ox+b.x*sc, x2=ox+(b.x+b.width)*sc;
+    if(mirrorPreview){ var t=W-x1; x1=W-x2; x2=t; }
+    return { x:x1, y:oy+b.y*sc, w:x2-x1, h:b.height*sc };
+  }
+  function trackFaceStep(){
+    if(faceDetectBusy) return;
+    if(!faceDetectTried){
+      faceDetectTried=true;
+      if(window.FaceDetector){
+        try{ faceDetector=new FaceDetector({fastMode:true, maxDetectedFaces:1}); }catch(e){ faceDetector=null; }
+      }
+    }
+    if(!faceDetector){ faceConf=0; return; }
+    if(!stream || !camVideo.videoWidth || camVideo.readyState<2){ faceConf*=0.85; return; }
+    faceDetectBusy=true;
+    var dp;
+    try{ dp=faceDetector.detect(camVideo); }
+    catch(e){ faceDetectBusy=false; faceConf*=0.7; return; }
+    dp.then(function(faces){
+      faceDetectBusy=false;
+      if(faces && faces.length){
+        var mapped=mapVideoBoxToCanvas(faces[0].boundingBox);
+        if(mapped && mapped.w>10){
+          if(faceBox){
+            var a=0.45;
+            faceBox.x+=(mapped.x-faceBox.x)*a;
+            faceBox.y+=(mapped.y-faceBox.y)*a;
+            faceBox.w+=(mapped.w-faceBox.w)*a;
+            faceBox.h+=(mapped.h-faceBox.h)*a;
+          } else faceBox=mapped;
+          faceConf=Math.min(1, faceConf+0.5);
+          return;
+        }
+      }
+      faceConf*=0.7;
+    }).catch(function(){ faceDetectBusy=false; faceConf*=0.7; });
+  }
+  setInterval(function(){
+    if(document.hidden) return;
+    if(recBeautyOn && recBeautyLevel>0) trackFaceStep();
+  },200);
+  // Hệ số áp cho các lớp bám điểm: 1 khi mặt đủ to & theo dõi tươi, giảm dần
+  // về 0 khi mặt nhỏ hơn ~13% bề ngang khung hoặc mất dấu mặt.
+  function anchoredFactor(W){
+    if(!faceBox || faceConf<=0.03) return 0;
+    var frac=faceBox.w/Math.max(1,W);
+    var sizeF=(frac-0.13)/(0.30-0.13);
+    if(sizeF<0) sizeF=0; if(sizeF>1) sizeF=1;
+    return faceConf*sizeF;
+  }
+
+  // Tăng bão hoà + sáng riêng vùng mặt (môi/má đỏ hồng hơn): chép khung hình
+  // qua canvas tạm với bộ lọc mạnh hơn, che mềm bằng vòng tròn mờ dần QUANH
+  // KHUNG MẶT ĐÃ BẮT ĐƯỢC — không còn neo cố định giữa khung.
+  function faceSatPass(W, H, k, strength){
+    if(!faceBox) return;
+    if(warpCanvas.width!==W || warpCanvas.height!==H){ warpCanvas.width=W; warpCanvas.height=H; }
+    var cx=faceBox.x+faceBox.w/2, cy=faceBox.y+faceBox.h/2, r=faceBox.w*0.68;
+    wctx.save();
+    wctx.clearRect(0,0,W,H);
+    try{ wctx.filter="saturate("+r2(1+strength*k)+") brightness("+r2(1+0.05*k)+")"; }catch(e){}
+    wctx.drawImage(stageCanvas, 0, 0);
+    try{ wctx.filter="none"; }catch(e){}
+    wctx.restore();
+    wctx.globalCompositeOperation="destination-in";
+    var g=wctx.createRadialGradient(cx,cy,r*0.25, cx,cy,r);
+    g.addColorStop(0, "rgba(0,0,0,0.9)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    wctx.fillStyle=g;
+    wctx.fillRect(0,0,W,H);
+    wctx.globalCompositeOperation="source-over";
+    sctx.drawImage(warpCanvas, 0, 0);
+  }
+
+  // Má hồng: hai vệt gradient hồng mềm đặt theo khung mặt thật (má ở ±30% bề
+  // ngang mặt, cao độ ~64% chiều cao mặt, bán kính theo cỡ mặt), alpha mờ dần
+  // ra mép nên hoà vào da tự nhiên.
+  function blushPass(W, H, maxAlpha){
+    if(!faceBox) return;
+    var cx=faceBox.x+faceBox.w/2;
+    var r=faceBox.w*0.21, dy=faceBox.y+faceBox.h*0.64, dx=faceBox.w*0.30;
+    sctx.save();
+    [cx-dx, cx+dx].forEach(function(x){
+      var g=sctx.createRadialGradient(x,dy,0, x,dy,r);
+      g.addColorStop(0, "rgba(255,102,138,"+maxAlpha.toFixed(3)+")");
+      g.addColorStop(0.55, "rgba(255,120,150,"+(maxAlpha*0.45).toFixed(3)+")");
+      g.addColorStop(1, "rgba(255,120,150,0)");
+      sctx.fillStyle=g;
+      sctx.fillRect(x-r, dy-r, r*2, r*2);
+    });
+    sctx.restore();
+  }
+
+  // Glow căng bóng: phủ bản mờ của chính khung hình theo kiểu screen blend.
+  function glowPass(W, H, alpha){
+    var bw=Math.max(2, Math.round(W/8)), bh=Math.max(2, Math.round(H/8));
+    if(blurCanvas.width!==bw || blurCanvas.height!==bh){ blurCanvas.width=bw; blurCanvas.height=bh; }
+    bctx.drawImage(stageCanvas, 0, 0, bw, bh);
+    sctx.save();
+    sctx.globalCompositeOperation="screen";
+    sctx.globalAlpha=alpha;
+    sctx.drawImage(blurCanvas, 0, 0, W, H);
+    sctx.restore();
+  }
+
+  // ĐÃ BỎ lớp phóng vùng mặt ("plump"): lớp này neo cố định giữa khung nên khi
+  // để máy xa, mặt nhỏ lại, nó phóng trúng tóc/nền quanh mặt gây méo hình lạ.
+  // Các lớp toàn khung (mịn da / nâng sáng / phủ hồng ấm / glow) giữ nguyên ở
+  // mọi cự ly; hai lớp bám điểm (bão hoà vùng mặt, má hồng) nay bám theo khung
+  // mặt thật và tự mờ dần về 0 khi mặt nhỏ hoặc mất dấu (xem trackFaceStep).
+
+  function applyRecBeauty(W, H){
+    var p=BEAUTY_PRESETS[recBeautyPreset];
+    if(!p) return;
+    var k=recBeautyLevel/100;
+    if(k<=0) return;
+    // Mịn da nhiều lớp (lớp thứ 3 là lớp nặng — máy yếu thì bỏ qua)
+    p.smooth.forEach(function(s, i){
+      if(i>=2 && perfTier>=1) return;
+      smoothPass(s[0], s[1]*k);
+    });
+    var anchoredK=anchoredFactor(W);
+    if(perfTier<1 && p.faceSat>0 && anchoredK>0.02) faceSatPass(W, H, k*anchoredK, p.faceSat);
+    // Phủ sắc hồng ấm toàn khung + nâng sáng mềm kiểu filter
+    sctx.save();
+    sctx.globalCompositeOperation="soft-light";
+    sctx.fillStyle="rgba("+p.warmCol+","+Math.min(1, p.warm*k).toFixed(3)+")";
+    sctx.fillRect(0,0,W,H);
+    sctx.globalCompositeOperation="overlay";
+    sctx.fillStyle="rgba(255,240,235,"+(p.lift*1.3*k).toFixed(3)+")";
+    sctx.fillRect(0,0,W,H);
+    sctx.globalCompositeOperation="screen";
+    sctx.fillStyle="rgba(255,198,188,"+(0.07*k).toFixed(3)+")";
+    sctx.fillRect(0,0,W,H);
+    sctx.restore();
+    if(perfTier<2 && p.glow>0) glowPass(W, H, p.glow*k);
+    if(p.blush>0 && anchoredK>0.02) blushPass(W, H, p.blush*k*anchoredK);
+  }
+
+  /* ----- vòng lặp vẽ: camera -> canvas (xem trước + nguồn quay) ----- */
+  var drawRunning=false;
+  function startDrawLoop(){
+    if(drawRunning) return;
+    drawRunning=true;
+    requestAnimationFrame(drawFrame);
+  }
+  // Hệ số thu khung: hình chính chỉ chiếm 85% khung để mặt nhỏ lại, thấy
+  // rộng hơn (hết cảnh zoom sát mặt); phần trống quanh lấp bằng chính hình
+  // camera thu nhỏ (mờ tự nhiên) phóng phủ kín — kiểu nền mờ của Reel/TikTok.
+  var FRAME_ZOOM=0.85;
+  function drawFrame(){
+    if(!drawRunning) return;
+    requestAnimationFrame(drawFrame);
+    // Đo nhịp khung: nếu khung hình chậm kéo dài thì tăng perfTier để vòng
+    // làm đẹp tự bớt lớp xử lý (xem applyRecBeauty).
+    var nowT=performance.now();
+    if(perfLast){ var dtF=nowT-perfLast; if(dtF>0 && dtF<250) perfEma=perfEma*0.94+dtF*0.06; }
+    perfLast=nowT;
+    if(perfCool>0) perfCool--;
+    else if(perfEma>46 && perfTier<2){ perfTier++; perfCool=150; perfEma=34; }
+    var v=camVideo;
+    if(!stream || v.readyState<2 || !v.videoWidth) return;
+    var W=stageCanvas.width, H=stageCanvas.height;
+    var vw=v.videoWidth, vh=v.videoHeight;
+    /* --- nền mờ lấp đầy: vẽ camera cover-fit vào canvas nhỏ rồi phóng phủ kín --- */
+    var bwS=Math.max(2, Math.round(W/14)), bhS=Math.max(2, Math.round(H/14));
+    if(bgCanvas.width!==bwS || bgCanvas.height!==bhS){ bgCanvas.width=bwS; bgCanvas.height=bhS; }
+    var bs=Math.max(bwS/vw, bhS/vh);
+    bgctx.drawImage(v, (bwS-vw*bs)/2, (bhS-vh*bs)/2, vw*bs, vh*bs);
+    sctx.fillStyle="#000";
+    sctx.fillRect(0,0,W,H);
+    sctx.save();
+    if(mirrorPreview){ sctx.translate(W,0); sctx.scale(-1,1); }
+    try{ sctx.filter="brightness(.7) saturate(1.2)"; }catch(e){}
+    var pad=Math.round(Math.max(W,H)*0.03);
+    sctx.drawImage(bgCanvas, -pad, -pad, W+pad*2, H+pad*2);
+    try{ sctx.filter="none"; }catch(e){}
+    sctx.restore();
+    /* --- hình chính: vừa khung (contain) × 0.85, căn giữa --- */
+    var sc=Math.min(W/vw, H/vh)*FRAME_ZOOM;
+    var fw=vw*sc, fh=vh*sc;
+    var bf=beautyCss();
+    if(recBeautyOn && recBeautyLevel>0){
+      // Nâng sáng + tươi màu theo đúng preset đang chọn, kèm tương phản nhẹ
+      // cho hình sắc nét hơn (bù lớp mịn da)
+      var bk=recBeautyLevel/100;
+      var bp=BEAUTY_PRESETS[recBeautyPreset];
+      var extra= bp
+        ? "brightness("+r2(1+bp.lift*0.6*bk)+") contrast("+r2(1+0.05*bk)+") saturate("+r2(1+bp.sat*bk)+")"
+        : "contrast("+r2(1+0.05*bk)+") saturate("+r2(1+0.04*bk)+")";
+      bf = (bf==="none") ? extra : bf+" "+extra;
+    }
+    // Độ sáng người dùng chỉnh áp lên HÌNH CHÍNH (không đụng nền mờ phía sau
+    // vốn đã có độ sáng riêng), đứng trước mọi lớp lọc khác để trang điểm vẫn
+    // áp đúng như cũ trên nền sáng đã chọn.
+    var bPart=brightFilterPart();
+    if(bPart) bf = (bf==="none") ? bPart : bPart+" "+bf;
+    if(v2RecActive()){
+      // V2: ghép video mẫu + camera ngay trên canvas quay — canvas này vừa là
+      // khung xem trước vừa là nguồn captureStream của bản ghi, nên hình chị
+      // nhìn thấy khi quay khớp đúng file quay ra. Chữ nhắc là lớp phủ DOM
+      // nằm ngoài canvas nên không dính vào video.
+      drawV2Composite(W, H, v, bf);
+      return;
+    }
+    sctx.save();
+    if(mirrorPreview){ sctx.translate(W,0); sctx.scale(-1,1); }
+    try{ sctx.filter=bf; }catch(e){}
+    sctx.drawImage(v, (W-fw)/2, (H-fh)/2, fw, fh);
+    try{ sctx.filter="none"; }catch(e){}
+    sctx.restore();
+    if(recBeautyOn && recBeautyLevel>0) applyRecBeauty(W, H);
+  }
+
+
+  /* ---------- V2: ghép video mẫu ngay trên màn hình quay ---------- */
+  var v2SampleEl=$("v2SampleVideo");
+  var v2SampleUrl=null, v2SampleReady=false, v2LayoutMode="pip";
+  function v2Enabled(){ var c=$("v2RecEnable"); return !!(c && c.checked); }
+  function v2RecActive(){
+    return v2Enabled() && v2SampleReady && v2SampleEl && v2SampleEl.videoWidth>0 && v2SampleEl.readyState>=2;
+  }
+  // Vẽ một nguồn video lấp đầy (cover) một vùng chữ nhật của canvas; mirror
+  // lật quanh trục dọc của chính vùng đó (hình cover đã căn giữa nên lật
+  // không lệch khung), filter áp riêng cho nguồn camera.
+  function v2CoverRegion(src, sw, sh, x, y, w, h, mirror, filter){
+    if(!sw || !sh){ sctx.fillStyle="#000"; sctx.fillRect(x,y,w,h); return; }
+    var sc=Math.max(w/sw, h/sh), dw=sw*sc, dh=sh*sc;
+    sctx.save();
+    sctx.beginPath(); sctx.rect(x,y,w,h); sctx.clip();
+    if(mirror){ sctx.translate(2*x+w, 0); sctx.scale(-1,1); }
+    try{ sctx.filter=filter||"none"; }catch(e){}
+    sctx.drawImage(src, x+(w-dw)/2, y+(h-dh)/2, dw, dh);
+    try{ sctx.filter="none"; }catch(e){}
+    sctx.restore();
+  }
+  function drawV2Composite(W, H, cam, bf){
+    var smp=v2SampleEl, sw=smp.videoWidth, sh=smp.videoHeight;
+    sctx.fillStyle="#000"; sctx.fillRect(0,0,W,H);
+    if(v2LayoutMode==="split"){
+      // Kiểu 2: nửa trên = video mẫu, nửa dưới = camera
+      var half=Math.round(H/2);
+      v2CoverRegion(smp, sw, sh, 0, 0, W, half, false, "none");
+      v2CoverRegion(cam, cam.videoWidth, cam.videoHeight, 0, half, W, H-half, mirrorPreview, bf);
+      sctx.fillStyle="rgba(255,255,255,.85)";
+      sctx.fillRect(0, half-2, W, 4);
+    } else {
+      // Kiểu 1: video mẫu phủ kín khung; camera trong ô VUÔNG ở góc dưới-phải,
+      // giữ nguyên nền của ô camera (không tách nền)
+      v2CoverRegion(smp, sw, sh, 0, 0, W, H, false, "none");
+      var size=Math.round(W*0.36), mg=Math.round(W*0.035);
+      var bx=W-size-mg, by=H-size-mg, bd=Math.max(4, Math.round(W*0.006));
+      sctx.save();
+      sctx.shadowColor="rgba(0,0,0,.45)"; sctx.shadowBlur=Math.round(W*0.02); sctx.shadowOffsetY=Math.round(W*0.006);
+      sctx.fillStyle="#ffffff"; sctx.fillRect(bx-bd, by-bd, size+bd*2, size+bd*2);
+      sctx.restore();
+      v2CoverRegion(cam, cam.videoWidth, cam.videoHeight, bx, by, size, size, mirrorPreview, bf);
+    }
+  }
+  function v2PlaySample(){ if(v2SampleEl && v2SampleReady){ var pr=v2SampleEl.play(); if(pr && pr.catch) pr.catch(function(){}); } }
+  function v2PauseSample(){ if(v2SampleEl){ try{ v2SampleEl.pause(); }catch(e){} } }
+  (function initV2Rec(){
+    var enable=$("v2RecEnable"), body=$("v2RecBody"), pick=$("v2SamplePick"),
+        input=$("v2SampleInput"), nameEl=$("v2SampleName"), removeBtn=$("v2SampleRemove"),
+        seg=$("v2LayoutSeg");
+    if(!enable || !input || !v2SampleEl) return;
+    v2SampleEl.muted=true; v2SampleEl.loop=true;
+    enable.addEventListener("change", function(){
+      body.hidden=!enable.checked;
+      if(enable.checked && v2SampleReady) v2PlaySample();
+      if(!enable.checked) v2PauseSample();
+    });
+    pick.addEventListener("click", function(){ input.click(); });
+    input.addEventListener("change", function(){
+      var f=input.files && input.files[0];
+      if(!f) return;
+      if(v2SampleUrl) URL.revokeObjectURL(v2SampleUrl);
+      v2SampleUrl=URL.createObjectURL(f);
+      v2SampleReady=false;
+      v2SampleEl.src=v2SampleUrl;
+      nameEl.innerHTML="Đã chọn: <b></b>"; nameEl.querySelector("b").textContent=f.name;
+      removeBtn.hidden=false;
+      v2SampleEl.onloadeddata=function(){
+        v2SampleReady=true;
+        if(v2Enabled()) v2PlaySample();
+        toast("Đã nạp video mẫu — bố cục ghép hiện ngay trên khung xem trước");
+      };
+      input.value="";
+    });
+    removeBtn.addEventListener("click", function(){
+      v2PauseSample();
+      v2SampleReady=false;
+      if(v2SampleUrl) URL.revokeObjectURL(v2SampleUrl);
+      v2SampleUrl=null;
+      v2SampleEl.removeAttribute("src"); v2SampleEl.load();
+      nameEl.textContent="Chưa có video mẫu — hãy tải lên một video.";
+      removeBtn.hidden=true;
+    });
+    seg.addEventListener("click", function(e){
+      var b=e.target.closest("button[data-v2layout]"); if(!b) return;
+      v2LayoutMode=b.getAttribute("data-v2layout");
+      seg.querySelectorAll("button").forEach(function(x){ x.classList.toggle("sel", x===b); });
+    });
+  })();
+
+  /* ---------- recording (qua canvas đúng tỉ lệ đã chọn — chữ nhắc là lớp phủ DOM, không dính vào bản ghi) ---------- */
+  function pickMime(){
+    var candidates=["video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+    if(window.MediaRecorder){
+      for(var i=0;i<candidates.length;i++){ if(MediaRecorder.isTypeSupported(candidates[i])) return candidates[i]; }
+    }
+    return "";
+  }
+  // Tạo MediaRecorder ở bitrate cao (10 Mbps) cho hình nét; trình duyệt nào
+  // không nhận cấu hình này thì lùi dần về cấu hình đơn giản hơn.
+  // Tiếng cũng được đặt bitrate riêng 192 kbps: trước đây chỉ đặt bitrate
+  // hình, trình duyệt tự bóp tiếng xuống mức mặc định thấp — artifact dồn vào
+  // dải cao (âm s/x/ch) làm giọng nghe chói cả ở bản gốc lẫn bản xuất.
+  function makeRecorder(recStream, mime){
+    var opts=[];
+    if(mime) opts.push({mimeType:mime, videoBitsPerSecond:10000000, audioBitsPerSecond:192000});
+    opts.push({videoBitsPerSecond:10000000, audioBitsPerSecond:192000});
+    if(mime) opts.push({mimeType:mime});
+    opts.push(undefined);
+    for(var i=0;i<opts.length;i++){
+      try{ return new MediaRecorder(recStream, opts[i]); }catch(e){}
+    }
+    return null;
+  }
+  // Chuỗi làm dịu tiếng nói (Web Audio): cắt RẤT NHẸ dải cao bằng high-shelf
+  // — vùng âm s/x/ch gây cảm giác chói — và nén đỉnh nhẹ để đoạn nói lớn
+  // không vỡ/gắt tiếng. Dải giữa (độ rõ chữ) giữ nguyên; bù gain nhẹ sau nén
+  // để tiếng vẫn đủ to và tự nhiên.
+  function makeVoiceChain(actx, shelfDb, makeup){
+    var shelf=actx.createBiquadFilter();
+    shelf.type="highshelf"; shelf.frequency.value=6500; shelf.Q.value=0.7; shelf.gain.value=shelfDb;
+    var comp=actx.createDynamicsCompressor();
+    comp.threshold.value=-18; comp.knee.value=24; comp.ratio.value=3;
+    comp.attack.value=0.003; comp.release.value=0.25;
+    var gain=actx.createGain(); gain.gain.value=makeup;
+    shelf.connect(comp); comp.connect(gain);
+    return { input:shelf, output:gain };
+  }
+  // Ghép track tiếng vào bản quay qua chuỗi làm dịu ở trên. Trình duyệt/thiết
+  // bị nào không hỗ trợ AudioContext thì quay lại cách cũ: dùng track micro
+  // gốc, không để việc xử lý tiếng làm hỏng buổi quay.
+  function addVoiceTrack(recStream){
+    if(!stream) return;
+    var raw=stream.getAudioTracks();
+    if(!raw.length) return;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) throw new Error("no-audioctx");
+      recActx=new AC();
+      var src=recActx.createMediaStreamSource(stream);
+      var dest=recActx.createMediaStreamDestination();
+      var chain=makeVoiceChain(recActx, -3, 1.25);
+      src.connect(chain.input); chain.output.connect(dest);
+      if(recActx.resume) recActx.resume();
+      dest.stream.getAudioTracks().forEach(function(t){ recStream.addTrack(t); });
+    }catch(e){
+      recActx=null;
+      raw.forEach(function(t){ recStream.addTrack(t); });
+    }
+  }
+  function doStartRecording(){
+    chunks=[];
+    var mime=pickMime();
+    lastRecRatio={w:ratioState.w, h:ratioState.h, label:ratioState.label};
+    // Quay từ canvas: đúng tỉ lệ đã chọn và làm đẹp khi quay (nếu bật) nằm
+    // sẵn trong hình; ghép thêm track tiếng micro từ stream camera.
+    // Trình duyệt cũ không có captureStream thì quay thẳng stream như trước.
+    var recStream=stream;
+    if(stageCanvas.captureStream){
+      try{
+        recStream=stageCanvas.captureStream(30);
+        addVoiceTrack(recStream);
+      }catch(e){ recStream=stream; }
+    }
+    recorder = makeRecorder(recStream, mime);
+    if(!recorder){
+      toast("Thiết bị này chưa hỗ trợ quay trong trình duyệt");
+      return;
+    }
+    setRatioLocked(true);
+    recorder.ondataavailable=function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+    recorder.onstop=onRecStop;
+    recorder.start(250);
+    if(v2RecActive()) v2PlaySample(); // V2: video mẫu chạy cùng lượt ghi (đã tắt tiếng, tự lặp)
+    recStart=Date.now();
+    recBtn.classList.add("recording");
+    recChip.hidden=false;
+    recTimeEl.textContent="00:00";
+    recTimer=setInterval(function(){ recTimeEl.textContent=fmt2((Date.now()-recStart)/1000); },250);
+    if($("syncChk").checked && !playing){
+      if(offset>=maxOffset()-1) offset=0;
+      setPlaying(true);
+    }
+    // Try to keep the screen awake while recording
+    if(navigator.wakeLock){ navigator.wakeLock.request("screen").catch(function(){}); }
+    toast("Đang quay… chữ nhắc không dính vào video đâu chị");
+  }
+  function onRecStop(){
+    clearInterval(recTimer);
+    if(recActx){ var ac=recActx; recActx=null; if(ac.close) ac.close().catch(function(){}); }
+    recBtn.classList.remove("recording");
+    recChip.hidden=true;
+    setRatioLocked(false);
+    var type = recorder.mimeType || "video/webm";
+    var blob = new Blob(chunks,{type:type});
+    if(blob.size>0){ currentVideoIndex = incrementVideoCount(); }
+    if(lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+    lastBlobUrl = URL.createObjectURL(blob);
+    var ext = type.indexOf("mp4")>=0 ? "mp4" : "webm";
+    lastBlob = blob; lastExt = ext;
+    var rv=$("resultVideo");
+    rv.src=lastBlobUrl;
+    var lpv=$("layoutPersonVideo");
+    if(lpv){ lpv.src=lastBlobUrl; var lp=lpv.play(); if(lp && lp.catch) lp.catch(function(){}); if(typeof updateLayoutPreview==="function") updateLayoutPreview(); }
+    var dl=$("downloadLink");
+    dl.href=lastBlobUrl;
+    dl.download="video-nhac-chu."+ext;
+    dl._armedBlob=blob;
+    dl._armedUrl=lastBlobUrl;
+    dl.textContent="⬇ Tải video gốc về điện thoại ngay (."+ext+")";
+    armSaveHelpers("dlAltRaw", "openRawTab", "shareRawBtn", "raw", blob, "video-nhac-chu."+ext);
+    if(blob && blob.size>0) setDlDiag("dlDiagRaw", diagText("downloadLink", blob)+" · file vừa quay xong, nút đã nạp sẵn — bấm Tải là đi thẳng");
+    $("resultMeta").textContent="Thời lượng: "+fmt2((Date.now()-recStart)/1000)+" · Dung lượng: "+(blob.size/1048576).toFixed(1)+" MB · Định dạng: "+ext.toUpperCase()+" · Khung hình: "+lastRecRatio.label+" ("+lastRecRatio.w+"×"+lastRecRatio.h+")";
+    lastEditedBlob=null; lastEditedRecentId=null;
+    if(blob.size>0){
+      lastRecentId = saveRecentVideo(blob, { ratioLabel:lastRecRatio.label, width:lastRecRatio.w, height:lastRecRatio.h, kind:"goc", ext:ext }) || null;
+    } else {
+      lastRecentId=null;
+    }
+    resetEdit();
+    $("resultCard").classList.add("show");
+    $("resultCard").scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+  // Gắn URL blob MỚI vào chính thẻ <a> tải về, rồi để trình duyệt tự tải bằng
+  // cơ chế gốc của thẻ <a download> — không bấm giả, không thẻ tạm, không thu
+  // hồi URL sớm. Mỗi lần gắn đều ghi nhớ nút đã "nạp" đúng blob nào: ở cú bấm
+  // thật sau đó, nếu nút đã nạp đúng blob hiện tại thì KHÔNG đụng vào href
+  // nữa — cú bấm đi thẳng bằng cơ chế gốc của trình duyệt, giống hệt một link
+  // tải thường, không còn thao tác sửa href giữa cú bấm để bất kỳ trình duyệt
+  // / webview nào có thể làm rớt.
+  function armAnchorDownload(a, blob, filename){
+    var url=URL.createObjectURL(blob);
+    a.href=url;
+    a.download=filename;
+    a._armedBlob=blob;
+    a._armedUrl=url;
+    // Chỉ thu hồi URL này sau 60 giây và chỉ khi nút đã được gắn URL khác —
+    // trình duyệt có thừa thời gian nhận file, bấm lại lần nữa vẫn tải được.
+    setTimeout(function(){
+      if(a.href!==url) URL.revokeObjectURL(url);
+    },60000);
+  }
+  // Nút đã được nạp sẵn URL còn sống của đúng blob này chưa?
+  function anchorArmedFor(a, blob){
+    return !!(a && blob && a._armedBlob===blob && a.href && a.href.indexOf("blob:")===0);
+  }
+  // (Đã bỏ cơ chế "video chờ tải sau biểu mẫu": tải nay đi trực tiếp ngay ở
+  // cú bấm đầu tiên, biểu mẫu chỉ là lời mời tuỳ chọn hiện sau khi tải.)
+  /* ---------- ĐƯỜNG LƯU DỰ PHÒNG dưới mỗi nút tải ----------
+     Có trình duyệt / webview trên điện thoại bỏ qua lặng lẽ cú bấm vào thẻ
+     <a download> trỏ tới blob (bấm có nhận, video vẫn lưu trong app, nhưng
+     file không được giao xuống máy) — đúng triệu chứng còn lại sau khi đã
+     sửa cú bấm giả và việc sửa href giữa cú bấm. Vì vậy, cạnh mỗi nút tải
+     chính luôn có sẵn hai đường lưu khác, nạp cùng đúng blob đó:
+     1) "Mở video trong tab mới để lưu": mở blob ở tab mới, người dùng lưu
+        bằng giao diện phát video / menu của chính trình duyệt.
+     2) "Lưu qua Chia sẻ…": đưa file qua bảng Chia sẻ hệ thống (lưu vào
+        Ảnh / Tệp) — chỉ hiện khi trình duyệt hỗ trợ chia sẻ file.
+     Cập nhật: ở môi trường ĐÃ BIẾT là chặn tải blob (mở trong ứng dụng
+     chat, iPhone/iPad) mà máy có hỗ trợ chia sẻ file, đường Chia sẻ này
+     được nút Tải về chính dùng luôn (xem useShareSavePath /
+     shareSaveBlob bên dưới) — vì ở đó nó là đường giao file duy nhất
+     còn nút tải thẳng chỉ bị nuốt lặng. Ở trình duyệt thường, hai đường
+     này vẫn là dự phòng riêng, nút chính tải thẳng như bản đầu. */
+  var shareTargets={};
+  function shareFileSupported(){
+    try{
+      if(!navigator.share || !navigator.canShare || !window.File) return false;
+      var probe=new File([new Blob(["x"],{type:"video/webm"})], "probe.webm", {type:"video/webm"});
+      return !!navigator.canShare({files:[probe]});
+    }catch(e){ return false; }
+  }
+  function armSaveHelpers(rowId, openId, shareId, key, blob, filename){
+    var row=$(rowId); if(!row || !blob || !blob.size) return;
+    var open=$(openId);
+    var url=URL.createObjectURL(blob);
+    if(open._objUrl && open._objUrl!==url) URL.revokeObjectURL(open._objUrl);
+    open._objUrl=url;
+    open.href=url;
+    shareTargets[key]={ blob:blob, filename:filename };
+    var sb=$(shareId);
+    if(sb) sb.hidden=!shareFileSupported();
+    row.hidden=false;
+  }
+  function shareSave(key){
+    var t=shareTargets[key];
+    if(!t || !t.blob){ toast("Chưa thấy file video để lưu — chị quay một video trước nhé."); return; }
+    shareSaveBlob(t.blob, t.filename, null, key);
+  }
+  /* ---------- ĐƯỜNG LƯU QUA BẢNG CHIA SẺ (đường chính ở môi trường chặn tải) ----------
+     Chỉ đổi đường khi CẢ hai điều kiện đúng: (1) môi trường có nguy cơ
+     nuốt cú tải blob — mở trong ứng dụng chat hoặc iPhone/iPad — và
+     (2) máy hỗ trợ chia sẻ kèm file thật. Ngoài hai điều kiện đó, nút
+     Tải về giữ nguyên cơ chế tải thẳng của thẻ <a download> như bản đầu.
+     navigator.share được gọi ngay trong cú bấm (đúng ngữ cảnh thao tác
+     của người dùng); nếu bảng Chia sẻ lỗi giữa chừng (không phải người
+     dùng tự đóng) thì tự lùi sang mở video ở tab mới để lưu. */
+  function useShareSavePath(){
+    if(!shareFileSupported()) return false;
+    return !!(ENV.inApp || ENV.iOS);
+  }
+  function shareSaveBlob(blob, filename, diagId, source){
+    if(!blob || !blob.size){ toast("Chưa thấy file video để lưu — chị quay một video trước nhé."); return; }
+    var file=null;
+    try{ file=new File([blob], filename, {type:blob.type||"video/webm"}); }catch(e){}
+    if(file && navigator.canShare && navigator.canShare({files:[file]})){
+      if(diagId) setDlDiag(diagId, diagText(source||"tai-ve", blob)+" · đường lưu: mở bảng Chia sẻ — chọn “Lưu video” / “Lưu vào Tệp” là file về máy (môi trường này chặn tải thẳng)");
+      toast("Chọn “Lưu video” hoặc “Lưu vào Tệp” trong bảng vừa mở là file về máy nhé.");
+      var p;
+      try{ p=navigator.share({files:[file], title:filename}); }catch(e){ openBlobInNewTab(blob, diagId, source); return; }
+      if(p && p.catch) p.catch(function(err){
+        if(err && err.name==="AbortError") return; // người dùng tự đóng bảng Chia sẻ — không làm gì thêm
+        openBlobInNewTab(blob, diagId, source);
+      });
+    } else {
+      openBlobInNewTab(blob, diagId, source);
+    }
+  }
+  function openBlobInNewTab(blob, diagId, source){
+    if(!blob || !blob.size) return;
+    var url=URL.createObjectURL(blob);
+    var w=null;
+    try{ w=window.open(url, "_blank"); }catch(e){}
+    if(diagId) setDlDiag(diagId, diagText(source||"tai-ve", blob)+" · đường lưu: mở video ở tab mới — trong tab đó bấm nút tải xuống hoặc menu ⋯ → Tải xuống để lưu về máy");
+    if(w){
+      toast("Đã mở video ở tab mới — trong tab đó, bấm nút tải xuống hoặc menu ⋯ → Tải xuống để lưu về máy nhé.");
+    } else {
+      toast("Trình duyệt chặn mở tab mới — chị bấm “Mở video trong tab mới để lưu” ngay dưới nút tải nhé.");
+    }
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 600000);
+  }
+  /* ---------- GHI CHÚ MÔI TRƯỜNG dưới mỗi nút tải ----------
+     Chỉ hiện khi đang mở trong ứng dụng chat hoặc trên iPhone/iPad —
+     nói rõ vì sao bấm Tải về có thể không thấy file và cách chắc nhất
+     để file về máy, ngay tại chỗ người dùng đang đứng. */
+  function refreshEnvNotes(){
+    var notes=document.querySelectorAll("[data-env-note]");
+    if(!notes.length) return;
+    var show=!!(ENV.inApp || ENV.iOS);
+    var msg="";
+    if(ENV.inApp){
+      msg="Bạn đang mở HannahEdit bên trong ứng dụng "+ENV.inApp+". Trình duyệt trong ứng dụng này thường chặn tải file về máy, nên bấm Tải về có thể không thấy file đâu. Cách chắc nhất: bấm nút ⋯ (hoặc nút Chia sẻ trang) trong "+ENV.inApp+" → chọn “Mở bằng trình duyệt” (Chrome hoặc Safari) → mở lại link này rồi bấm Tải về. Còn ngay tại đây: bấm Tải về, nếu máy hiện bảng Chia sẻ thì chọn “Lưu video” / “Lưu vào Tệp” trong bảng đó là file về máy.";
+    } else if(ENV.iOS){
+      msg="Trên iPhone/iPad, bấm Tải về sẽ mở bảng Chia sẻ — chọn “Lưu video” (lưu vào Ảnh) hoặc “Lưu vào Tệp” là file về máy. Nếu máy tải thẳng không qua bảng Chia sẻ, file nằm trong ứng dụng Tệp (Files) → mục Tải về.";
+    }
+    for(var i=0;i<notes.length;i++){
+      notes[i].hidden=!show;
+      if(show) notes[i].textContent=msg;
+    }
+  }
+  // Đường dự phòng: không còn cổng biểu mẫu — đi thẳng như nút chính.
+  function gateFallback(e, mainId){ return false; }
+  $("openRawTab").addEventListener("click", function(e){ setDlDiag("dlDiagRaw", diagText("openRawTab", lastBlob)+" · mở tab mới để lưu (đường dự phòng)"); });
+  $("openEditedTab").addEventListener("click", function(e){ setDlDiag("dlDiagEdited", diagText("openEditedTab", lastEditedBlob)+" · mở tab mới để lưu (đường dự phòng)"); });
+  $("shareRawBtn").addEventListener("click", function(e){ shareSave("raw"); });
+  $("shareEditedBtn").addEventListener("click", function(e){ shareSave("edited"); });
+  $("shareRecentBtn").addEventListener("click", function(){ shareSave("recent"); });
+  function stopRecording(){
+    v2PauseSample(); // V2: dừng video mẫu cùng lúc dừng quay
+    if(recorder && recorder.state!=="inactive") recorder.stop();
+  }
+  recBtn.addEventListener("click", function(){
+    if(recorder && recorder.state==="recording"){ stopRecording(); return; }
+    // Nút quay cũng không bị cổng biểu mẫu chặn nữa — quay luôn trực tiếp.
+    if(!stream){ toast("Chị bật camera trước đã nhé"); startCamera(); return; }
+    if($("countdownChk").checked){
+      var n=3; countdownEl.textContent=n; countdownEl.classList.add("show");
+      var iv=setInterval(function(){
+        n--;
+        if(n<=0){ clearInterval(iv); countdownEl.classList.remove("show"); doStartRecording(); }
+        else countdownEl.textContent=n;
+      },800);
+    } else doStartRecording();
+  });
+  /* ---------- XOÁ VIDEO VỪA QUAY (nút Xoá ngay tại thẻ kết quả) ----------
+     Bấm Xoá = bỏ hẳn video đang xem lại vì chưa ưng, để quay lại từ đầu:
+     xoá cả bản gốc lẫn bản đã edit (nếu đã xuất) khỏi mục Video gần đây
+     trên máy, dọn sạch khung xem lại + các nút tải, rồi đưa người dùng
+     về màn hình quay. idbTx / renderRecentVideos / closeRecentPlayer là
+     function declaration trong cùng IIFE nên gọi ở đây an toàn. */
+  function deleteCurrentResultVideo(){
+    if(!$("resultCard").classList.contains("show")) return;
+    var ids=[];
+    if(lastRecentId) ids.push(lastRecentId);
+    if(lastEditedRecentId && lastEditedRecentId!==lastRecentId) ids.push(lastEditedRecentId);
+    // Dọn khung xem lại và mọi thứ gắn với video này
+    var rv=$("resultVideo");
+    try{ rv.pause(); }catch(e){}
+    rv.removeAttribute("src"); try{ rv.load(); }catch(e){}
+    var lpv=$("layoutPersonVideo");
+    if(lpv){ try{ lpv.pause(); }catch(e){} lpv.removeAttribute("src"); try{ lpv.load(); }catch(e){} }
+    if(lastBlobUrl){ URL.revokeObjectURL(lastBlobUrl); lastBlobUrl=null; }
+    lastBlob=null; lastEditedBlob=null;
+    lastRecentId=null; lastEditedRecentId=null;
+    var dl=$("downloadLink");
+    dl.href="#"; dl._armedBlob=null; dl._armedUrl=null;
+    var ed=$("editedDownload");
+    ed.hidden=true; ed.href="#"; ed._armedBlob=null; ed._armedUrl=null;
+    $("dlAltRaw").hidden=true; $("dlAltEdited").hidden=true;
+    var et=$("editToggle"); if(et){ et.checked=false; $("editPanel").classList.remove("open"); }
+    $("resultCard").classList.remove("show");
+    offset=0; applyOffset(); drawProgress();
+    // Xoá khỏi bộ nhớ Video gần đây trên máy (chạy 2 lượt: lượt 2 bắt
+    // trường hợp bản lưu vừa quay chưa kịp ghi xong ở lượt 1)
+    function purge(){
+      if(!ids.length){ renderRecentVideos(); return; }
+      if(typeof recentPlayId!=="undefined" && recentPlayId && ids.indexOf(recentPlayId)>=0) closeRecentPlayer();
+      idbTx("readwrite", function(store){ ids.forEach(function(id){ store.delete(id); }); })
+        .then(function(){ renderRecentVideos(); })
+        .catch(function(){ renderRecentVideos(); });
+    }
+    purge();
+    setTimeout(purge, 900);
+    window.scrollTo({top:0, behavior:"smooth"});
+    var st=$("stage"); if(st && st.scrollIntoView) st.scrollIntoView({behavior:"smooth", block:"center"});
+    toast("Đã xoá video vừa quay — chị bấm nút đỏ để quay lại nhé.");
+  }
+  document.querySelectorAll(".js-delete-result").forEach(function(b){
+    b.addEventListener("click", deleteCurrentResultVideo);
+  });
+  $("discardBtn").addEventListener("click", deleteCurrentResultVideo);
+
+  /* ---------- LIGHT BEAUTY FILTER (CSS/canvas filters only — no AI, no libraries) ---------- */
+  var beautyState={ preset:"natural", level:60 };
+  function r2(n){ return Math.round(n*100)/100; }
+  function beautyCss(){
+    var k=beautyState.level/100;
+    if(beautyState.preset==="smooth"){
+      // gentle overall softening: slight blur + lift brightness + a touch of freshness
+      return "brightness("+r2(1+0.09*k)+") saturate("+r2(1+0.07*k)+") blur("+(0.9*k).toFixed(2)+"px)";
+    }
+    if(beautyState.preset==="makeup"){
+      // brighter skin + rosier: more saturation and a hint of warmth
+      return "brightness("+r2(1+0.11*k)+") saturate("+r2(1+0.20*k)+") sepia("+r2(0.16*k)+") contrast("+r2(1+0.03*k)+")";
+    }
+    return "none";
+  }
+  function applyBeauty(){
+    // Mẫu làm đẹp thêm được canvas quay áp qua bộ lọc mỗi khung hình (xem drawFrame),
+    // và áp vào bản edit khi xuất (xem combinedFilter).
+    if(typeof applyPreview==="function") applyPreview();
+  }
+  $("beautySeg").addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    this.querySelectorAll("button").forEach(function(s){ s.classList.remove("sel"); });
+    b.classList.add("sel"); beautyState.preset=b.dataset.beauty; applyBeauty();
+  });
+  $("beautyRange").addEventListener("input", function(){
+    beautyState.level=parseInt(this.value,10);
+    $("beautyOut").textContent=this.value+"%";
+    applyBeauty();
+  });
+
+  /* ---------- LIGHT EDIT (optional — never blocks the raw download) ---------- */
+  var resultVideo=$("resultVideo"), capOverlay=$("capOverlay");
+  var editState={ style:"outline", pos:"pos-bottom", filter:"none", zoom:"none" };
+  var FILTERS={
+    none:"none",
+    beauty:"brightness(1.12) contrast(1.04) saturate(1.12)",
+    warm:"sepia(.28) saturate(1.15) brightness(1.05)",
+    cool:"hue-rotate(-12deg) saturate(1.05) brightness(1.03)",
+    vivid:"saturate(1.45) contrast(1.08)"
+  };
+  var capChunks=[];
+  function buildCapChunks(){
+    capChunks=[];
+    var text=scriptInput.value.trim();
+    if(!text) return;
+    var words=text.replace(/\s+/g," ").split(" ");
+    var cur="";
+    words.forEach(function(w){
+      if((cur+" "+w).trim().split(" ").length>9 && cur){ capChunks.push(cur.trim()); cur=w; }
+      else cur=(cur+" "+w);
+      if(/[.!?…]$/.test(w) && cur.split(" ").length>=4){ capChunks.push(cur.trim()); cur=""; }
+    });
+    if(cur.trim()) capChunks.push(cur.trim());
+  }
+  function clipRange(){
+    var d=resultVideo.duration||0;
+    if(!$("trimEnable").checked) return { start:0, end:d, dur:Math.max(0.5, d) };
+    var s=parseFloat($("trimStart").value)||0;
+    var e=parseFloat($("trimEnd").value)||0;
+    return { start:s, end:Math.max(s+0.5, d-e), dur:Math.max(0.5, d-s-e) };
+  }
+  function capAt(time){
+    if(!capChunks.length) return "";
+    var r=clipRange();
+    var f=(time-r.start)/r.dur;
+    if(f<0||f>=1) return "";
+    return capChunks[Math.min(capChunks.length-1, Math.floor(f*capChunks.length))];
+  }
+  function combinedFilter(){
+    var parts=[];
+    if($("editBeautyEnable").checked){ var b=beautyCss(); if(b!=="none") parts.push(b); }
+    if($("filterEnable").checked){ var f=FILTERS[editState.filter]; if(f && f!=="none") parts.push(f); }
+    return parts.length? parts.join(" ") : "none";
+  }
+  function applyPreview(){
+    resultVideo.style.filter = combinedFilter();
+    resultVideo.classList.remove("zoom-in","zoom-out","punch");
+    if(editState.zoom!=="none" && $("zoomEnable").checked && resultVideo.duration){
+      resultVideo.style.animationDuration=resultVideo.duration+"s";
+      void resultVideo.offsetWidth;
+      resultVideo.classList.add(editState.zoom);
+    }
+    capOverlay.className="cap-overlay "+editState.pos+(editState.style==="yellow"?" style-yellow":editState.style==="box"?" style-box":"");
+    capOverlay.style.fontSize=$("capSizeRange").value+"px";
+    updateCapOverlay();
+  }
+  function updateCapOverlay(){
+    var show=$("editToggle").checked && $("capEnable").checked && $("capFromScript").checked;
+    var txt=show? capAt(resultVideo.currentTime||0) : "";
+    capOverlay.hidden=!txt;
+    if(txt) capOverlay.textContent=txt;
+  }
+  function resetEdit(){
+    buildCapChunks();
+    $("editedDownload").hidden=true;
+    $("dlAltEdited").hidden=true;
+    $("exportBar").classList.remove("show");
+    $("exportStatus").hidden=true;
+    var rv=resultVideo;
+    var onMeta=function(){
+      var d=rv.duration||0;
+      ["trimStart","trimEnd"].forEach(function(id){
+        var el=$(id); el.max=(Math.max(0,d/2)).toFixed(1); el.value=0;
+      });
+      $("trimStartOut").textContent="0,0 giây"; $("trimEndOut").textContent="0,0 giây";
+      applyPreview();
+      rv.removeEventListener("loadedmetadata", onMeta);
+    };
+    rv.addEventListener("loadedmetadata", onMeta);
+  }
+  $("editToggle").addEventListener("change", function(){
+    $("editPanel").classList.toggle("open", this.checked);
+    buildCapChunks(); applyPreview();
+  });
+  $("capEnable").addEventListener("change", updateCapOverlay);
+  $("capFromScript").addEventListener("change", updateCapOverlay);
+  // Per-feature on/off switches: off = that feature is skipped in preview + export
+  function wireFeat(toggleId, featId, onChange){
+    var t=$(toggleId), f=$(featId);
+    function sync(){
+      f.classList.toggle("off", !t.checked);
+      f.classList.toggle("on", t.checked);
+      var st=f.querySelector(".feat-state");
+      if(st) st.textContent = t.checked ? "Đang bật" : "Đang tắt";
+      if(onChange) onChange();
+    }
+    t.addEventListener("change", sync);
+    sync();
+  }
+  wireFeat("trimEnable","featTrim", updateCapOverlay);
+  wireFeat("capEnable","featCap", updateCapOverlay);
+  wireFeat("filterEnable","featFilter", applyPreview);
+  wireFeat("zoomEnable","featZoom", applyPreview);
+  wireFeat("editBeautyEnable","featBeauty", applyPreview);
+  $("capStyleSeg").addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    this.querySelectorAll("button").forEach(function(s){ s.classList.remove("sel"); });
+    b.classList.add("sel"); editState.style=b.dataset.style; applyPreview();
+  });
+  $("capPosSeg").addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    this.querySelectorAll("button").forEach(function(s){ s.classList.remove("sel"); });
+    b.classList.add("sel"); editState.pos=b.dataset.cpos; applyPreview();
+  });
+  $("filterSeg").addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    this.querySelectorAll("button").forEach(function(s){ s.classList.remove("sel"); });
+    b.classList.add("sel"); editState.filter=b.dataset.filter; applyPreview();
+  });
+  $("zoomSeg").addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    this.querySelectorAll("button").forEach(function(s){ s.classList.remove("sel"); });
+    b.classList.add("sel"); editState.zoom=b.dataset.zoom; applyPreview();
+  });
+  $("capSizeRange").addEventListener("input", function(){
+    $("capSizeOut").textContent=this.value+" px"; applyPreview();
+  });
+  $("trimStart").addEventListener("input", function(){
+    $("trimStartOut").textContent=parseFloat(this.value).toFixed(1).replace(".",",")+" giây"; updateCapOverlay();
+  });
+  $("trimEnd").addEventListener("input", function(){
+    $("trimEndOut").textContent=parseFloat(this.value).toFixed(1).replace(".",",")+" giây"; updateCapOverlay();
+  });
+  resultVideo.addEventListener("timeupdate", updateCapOverlay);
+  resultVideo.addEventListener("play", applyPreview);
+
+  function zoomFactor(t, dur){
+    if(!$("zoomEnable").checked) return 1;
+    if(editState.zoom==="zoom-in") return 1 + 0.18*(t/dur);
+    if(editState.zoom==="zoom-out") return 1.18 - 0.18*(t/dur);
+    if(editState.zoom==="punch") return t<0.5 ? 1 + 0.15*(t/0.5) : 1.15;
+    return 1;
+  }
+  function wrapLines(ctx, text, maxW){
+    var words=text.split(" "), lines=[], line="";
+    words.forEach(function(w){
+      var test=line? line+" "+w : w;
+      if(ctx.measureText(test).width>maxW && line){ lines.push(line); line=w; } else line=test;
+    });
+    if(line) lines.push(line);
+    return lines.slice(0,3);
+  }
+  /* =====================================================================
+     GHÉP VIDEO MẪU — 2 KIỂU BỐ CỤC (mới):
+     Kiểu 1 "corner": video mẫu phủ kín khung làm nền chính, video người
+     nói thu về một góc — khi bật Tách nền, lúc XUẤT app xoá nền quanh
+     người ngay trên máy bằng cách lấy màu nền từ 4 góc khung người nói
+     rồi làm trong suốt các điểm ảnh gần màu đó (hợp nhất với nền quay
+     một màu tương đối đều); tắt tách nền thì người nằm trong khung
+     tròn / vuông bo góc / chữ nhật có viền.
+     Kiểu 2 "split": chia đôi màn hình — trên là video mẫu (16:9 / vuông
+     1:1 / 50-50 theo bề ngang khung), dưới là người nói.
+     Xem trước (DOM) và bản xuất (canvas) dùng CHUNG một hàm tính kích
+     thước (layoutSplitTopH + thông số corner) nên thấy sao xuất vậy.
+     Tiếng bản xuất luôn là tiếng người nói; video mẫu tắt tiếng.
+     ===================================================================== */
+  var layoutState={ mode:"corner", corner:"br", shape:"circle", split:"s169", swap:false };
+  var layoutSampleBlob=null, layoutSampleUrl=null;
+  function layoutActive(){
+    return $("layoutEnable").checked && !!layoutSampleBlob;
+  }
+  function layoutSplitTopH(W,H){
+    var t;
+    if(layoutState.split==="half") t=H/2;
+    else if(layoutState.split==="square") t=W;
+    else t=W*9/16; /* s169 */
+    if(t>H*0.68) t=H*0.68;
+    if(t<H*0.22) t=H*0.22;
+    return Math.round(t);
+  }
+  function drawCover(ctx, img, vw, vh, dx, dy, dw, dh){
+    if(!vw || !vh || dw<=0 || dh<=0) return;
+    var scale=Math.max(dw/vw, dh/vh);
+    var sw=dw/scale, sh=dh/scale;
+    var sx=(vw-sw)/2, sy=(vh-sh)/2;
+    ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+  }
+  function updateLayoutPreview(){
+    var wrap=$("layoutPreviewWrap"), stage=$("layoutStage");
+    if(!wrap || !stage) return;
+    var on=layoutActive();
+    wrap.hidden=!on;
+    $("cornerControls").hidden = layoutState.mode!=="corner";
+    $("splitControls").hidden = layoutState.mode!=="split";
+    if(!on) return;
+    var W=lastRecRatio.w, H=lastRecRatio.h;
+    stage.style.aspectRatio=W+" / "+H;
+    stage.style.maxWidth = W>=H ? "520px" : "340px";
+    var sv=$("layoutSampleVideo"), pv=$("layoutPersonVideo"),
+        div=$("layoutDivider"), tagS=$("layoutTagSample"), tagP=$("layoutTagPerson"),
+        note=$("layoutPreviewNote");
+    /* reset */
+    div.hidden=true;
+    [sv,pv].forEach(function(el){
+      el.style.inset=""; el.style.zIndex="";
+      el.style.top=""; el.style.bottom=""; el.style.left=""; el.style.right="";
+      el.style.width=""; el.style.height=""; el.style.borderRadius=""; el.style.border="";
+      el.style.boxShadow="";
+    });
+    tagS.style.top=""; tagS.style.bottom=""; tagS.style.left=""; tagS.style.right="";
+    tagP.style.top=""; tagP.style.bottom=""; tagP.style.left=""; tagP.style.right="";
+    if(layoutState.mode==="corner"){
+      sv.style.inset="0"; sv.style.width="100%"; sv.style.height="100%";
+      var size=parseInt($("cornerSizeRange").value,10)||34;
+      pv.style.width=size+"%";
+      pv.style.height = layoutState.shape==="rect" ? (size*4/3*(W/H))+"%" : size*(W/H)+"%";
+      if(layoutState.shape==="circle"){ pv.style.borderRadius="50%"; }
+      else if(layoutState.shape==="rounded"){ pv.style.borderRadius="16px"; }
+      else { pv.style.borderRadius="10px"; }
+      pv.style.border="3px solid #fff";
+      pv.style.boxShadow="0 6px 22px rgba(0,0,0,.45)";
+      pv.style.zIndex="2";
+      var m="3.5%";
+      if(layoutState.corner==="tl"){ pv.style.top=m; pv.style.left=m; }
+      else if(layoutState.corner==="tr"){ pv.style.top=m; pv.style.right=m; }
+      else if(layoutState.corner==="bl"){ pv.style.bottom=m; pv.style.left=m; }
+      else { pv.style.bottom=m; pv.style.right=m; }
+      tagS.style.top="8px"; tagS.style.left="8px";
+      tagP.hidden=true;
+      note.textContent = $("bgRemoveChk").checked
+        ? "Kiểu 1: video mẫu là nền chính. Khi xuất, nền quanh người nói trong khung góc sẽ được tách bỏ — xem trước đang hiện khung cắt để chị canh góc và cỡ người."
+        : "Kiểu 1: video mẫu là nền chính, người nói nằm trong khung ở góc đã chọn — bấm Xuất là ra đúng bố cục này.";
+    } else {
+      var pct=layoutSplitTopH(W,H)/H*100;
+      var topPct = layoutState.swap ? (100-pct) : pct;
+      sv.style.left="0"; sv.style.right="0"; sv.style.width="100%";
+      pv.style.left="0"; pv.style.right="0"; pv.style.width="100%";
+      if(layoutState.swap){
+        pv.style.top="0"; pv.style.height=topPct+"%";
+        sv.style.bottom="0"; sv.style.height=pct+"%";
+        div.style.top=topPct+"%";
+      } else {
+        sv.style.top="0"; sv.style.height=pct+"%";
+        pv.style.bottom="0"; pv.style.height=(100-pct)+"%";
+        div.style.top=pct+"%";
+      }
+      div.hidden=false;
+      tagP.hidden=false;
+      tagS.style.top="8px"; tagS.style.left="8px";
+      if(layoutState.swap){ tagP.style.top="8px"; tagP.style.right="8px"; tagP.style.left="auto"; }
+      else { tagP.style.bottom="8px"; tagP.style.right="8px"; }
+      note.textContent="Kiểu 2: "+(layoutState.swap ? "người nói ở trên, video mẫu ở dưới" : "video mẫu ở trên, người nói ở dưới")+" — phần video mẫu cao "+Math.round(pct)+"% khung hình theo kiểu đã chọn. Bấm Xuất là ra đúng bố cục này.";
+    }
+    [sv,pv].forEach(function(el){ var p=el.play && el.play(); if(p && p.catch) p.catch(function(){}); });
+  }
+  function syncBgSensLabel(){
+    var v=parseInt($("bgSensRange").value,10)||32;
+    $("bgSensOut").textContent = v<22 ? "Ít (giữ viền chắc)" : v>48 ? "Mạnh (xoá nền nhiều)" : "Vừa";
+    $("bgSensCtl").style.display = $("bgRemoveChk").checked ? "" : "none";
+  }
+  $("sampleFileInput").addEventListener("change", function(){
+    var f=this.files && this.files[0];
+    this.value="";
+    if(!f) return;
+    if(f.type && f.type.indexOf("video/")!==0){ toast("File này không phải video — chị chọn một file video mẫu nhé."); return; }
+    if(layoutSampleUrl) URL.revokeObjectURL(layoutSampleUrl);
+    layoutSampleBlob=f;
+    layoutSampleUrl=URL.createObjectURL(f);
+    var sv=$("layoutSampleVideo");
+    sv.src=layoutSampleUrl;
+    var p=sv.play(); if(p && p.catch) p.catch(function(){});
+    $("sampleName").innerHTML="Đã có video mẫu: <b></b> ("+(f.size/1048576).toFixed(1)+" MB)";
+    $("sampleName").querySelector("b").textContent=f.name||"video mẫu";
+    $("sampleRemoveBtn").hidden=false;
+    if(!$("layoutEnable").checked){
+      $("layoutEnable").checked=true;
+      $("layoutEnable").dispatchEvent(new Event("change"));
+    }
+    updateLayoutPreview();
+    toast("Đã tải video mẫu — chọn kiểu bố cục rồi bấm Xuất video đã edit nhé chị");
+  });
+  $("sampleRemoveBtn").addEventListener("click", function(){
+    layoutSampleBlob=null;
+    if(layoutSampleUrl){ URL.revokeObjectURL(layoutSampleUrl); layoutSampleUrl=null; }
+    var sv=$("layoutSampleVideo");
+    sv.removeAttribute("src"); try{ sv.load(); }catch(e){}
+    $("sampleName").textContent="Chưa có video mẫu — hãy tải lên một video.";
+    this.hidden=true;
+    updateLayoutPreview();
+  });
+  $("layoutModeSeg").addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    this.querySelectorAll("button").forEach(function(s){ s.classList.remove("sel"); });
+    b.classList.add("sel"); layoutState.mode=b.dataset.layout; updateLayoutPreview();
+  });
+  $("cornerSeg").addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    this.querySelectorAll("button").forEach(function(s){ s.classList.remove("sel"); });
+    b.classList.add("sel"); layoutState.corner=b.dataset.corner; updateLayoutPreview();
+  });
+  $("cornerShapeSeg").addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    this.querySelectorAll("button").forEach(function(s){ s.classList.remove("sel"); });
+    b.classList.add("sel"); layoutState.shape=b.dataset.shape; updateLayoutPreview();
+  });
+  $("splitSeg").addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    this.querySelectorAll("button").forEach(function(s){ s.classList.remove("sel"); });
+    b.classList.add("sel"); layoutState.split=b.dataset.split; updateLayoutPreview();
+  });
+  $("cornerSizeRange").addEventListener("input", function(){
+    $("cornerSizeOut").textContent=this.value+"% khung"; updateLayoutPreview();
+  });
+  $("bgRemoveChk").addEventListener("change", function(){ syncBgSensLabel(); updateLayoutPreview(); });
+  $("bgSensRange").addEventListener("input", syncBgSensLabel);
+  $("splitSwapChk").addEventListener("change", function(){ layoutState.swap=this.checked; updateLayoutPreview(); });
+  wireFeat("layoutEnable","featLayout", updateLayoutPreview);
+  syncBgSensLabel();
+
+  $("exportBtn").addEventListener("click", function(){
+    if(!lastBlobUrl){ toast("Chưa có video để xuất"); return; }
+    var btn=this; btn.disabled=true; btn.textContent="Đang xuất video…";
+    var status=$("exportStatus"); status.hidden=false; status.textContent="Đang xử lý — giữ nguyên màn hình này tới khi xong nhé chị.";
+    $("exportBar").classList.add("show"); $("exportFill").style.width="0%";
+    $("editedDownload").hidden=true;
+    $("dlAltEdited").hidden=true;
+
+    var W=lastRecRatio.w, H=lastRecRatio.h;
+    var canvas=document.createElement("canvas"); canvas.width=W; canvas.height=H;
+    var ctx=canvas.getContext("2d");
+    var v=document.createElement("video");
+    v.src=lastBlobUrl; v.playsInline=true; v.crossOrigin="anonymous";
+    /* --- ghép video mẫu: chụp cấu hình bố cục tại thời điểm bấm Xuất --- */
+    var useLayout=layoutActive();
+    if($("layoutEnable").checked && !layoutSampleBlob){
+      toast("Chị đã bật Ghép video mẫu nhưng chưa tải video mẫu — bản xuất lần này chưa ghép, chị tải video mẫu rồi xuất lại nhé.");
+    }
+    var layMode=layoutState.mode, layCorner=layoutState.corner, layShape=layoutState.shape,
+        laySwap=layoutState.swap, laySize=parseInt($("cornerSizeRange").value,10)||34,
+        layBgRemove=$("bgRemoveChk").checked, laySens=parseInt($("bgSensRange").value,10)||32;
+    var sv=null;
+    if(useLayout){
+      sv=document.createElement("video");
+      sv.src=layoutSampleUrl; sv.muted=true; sv.loop=true; sv.playsInline=true; sv.crossOrigin="anonymous";
+    }
+    var pipCanvas=document.createElement("canvas"), pipCtx=pipCanvas.getContext("2d",{willReadFrequently:true});
+    var range=clipRange();
+    var actx=null, rec=null, outChunks=[], raf=null, done=false;
+
+    function finish(ok){
+      if(done) return; done=true;
+      if(raf) cancelAnimationFrame(raf);
+      try{ v.pause(); }catch(e){}
+      if(sv){ try{ sv.pause(); }catch(e){} }
+      if(actx){ actx.close().catch(function(){}); }
+      btn.disabled=false; btn.textContent="Xuất video đã edit";
+      if(!ok){ status.textContent="Thiết bị/trình duyệt này chưa xuất được bản edit — chị cứ tải video gốc ở trên nhé."; return; }
+    }
+    v.addEventListener("loadedmetadata", function(){
+      range=clipRange();
+      try{
+        actx=new (window.AudioContext||window.webkitAudioContext)();
+        var srcNode=actx.createMediaElementSource(v);
+        var dest=actx.createMediaStreamDestination();
+        // Bản thu đã qua chuỗi làm dịu lúc quay; ở khâu xuất chỉ áp lại nhẹ
+        // hơn để tránh xử lý chồng hai lần, mà tiếng vẫn dịu khi bị nén lại.
+        // Tiếng nghe giám sát trong lúc xuất cũng đi qua chuỗi này để nghe
+        // đúng chất tiếng của file xuất.
+        var chain=makeVoiceChain(actx, -1.5, 1.12);
+        srcNode.connect(chain.input);
+        chain.output.connect(dest); chain.output.connect(actx.destination);
+        var stream=canvas.captureStream(30);
+        dest.stream.getAudioTracks().forEach(function(t){ stream.addTrack(t); });
+        var mime=pickMime();
+        rec=makeRecorder(stream, mime);
+        if(!rec) throw new Error("no-recorder");
+      }catch(e){ finish(false); return; }
+      rec.ondataavailable=function(e){ if(e.data&&e.data.size) outChunks.push(e.data); };
+      rec.onstop=function(){
+        var type=rec.mimeType||"video/webm";
+        var blob=new Blob(outChunks,{type:type});
+        var url=URL.createObjectURL(blob);
+        var ext=type.indexOf("mp4")>=0? "mp4":"webm";
+        lastEditedBlob=blob; lastEditedExt=ext;
+        var a=$("editedDownload");
+        a.href=url; a.download="video-da-edit."+ext;
+        a._armedBlob=blob; a._armedUrl=url;
+        a.textContent="⬇ Tải video đã edit về điện thoại (."+ext+" · "+(blob.size/1048576).toFixed(1)+" MB)";
+        a.hidden=false;
+        var de=$("dlDiagEdited"); if(de) de.hidden=false;
+        armSaveHelpers("dlAltEdited", "openEditedTab", "shareEditedBtn", "edited", blob, "video-da-edit."+ext);
+        if(blob.size>0){
+          lastEditedRecentId = saveRecentVideo(blob, { ratioLabel:lastRecRatio.label, width:W, height:H, kind:"edit", ext:ext }) || null;
+        }
+        $("exportFill").style.width="100%";
+        status.textContent="Xuất xong! Bấm nút tải bên dưới để lưu bản đã edit về điện thoại.";
+        finish(true);
+      };
+      v.currentTime=range.start;
+      v.addEventListener("seeked", function onSeek(){
+        v.removeEventListener("seeked", onSeek);
+        rec.start(250);
+        if(sv){ try{ sv.currentTime=0; var sp=sv.play(); if(sp && sp.catch) sp.catch(function(){}); }catch(e){} }
+        v.play().catch(function(){ finish(false); });
+        draw();
+      });
+    });
+    v.addEventListener("error", function(){ finish(false); });
+
+    function draw(){
+      if(done) return;
+      var t=v.currentTime-range.start;
+      if(v.ended || v.currentTime>=range.end){ if(rec&&rec.state!=="inactive") rec.stop(); return; }
+      $("exportFill").style.width=Math.min(100, t/range.dur*100)+"%";
+      var vw=v.videoWidth||1080, vh=v.videoHeight||1920;
+      ctx.fillStyle="#000"; ctx.fillRect(0,0,W,H);
+      if(useLayout && sv && sv.readyState>=2 && sv.videoWidth){
+        /* ===== 2 kiểu bố cục ghép video mẫu ===== */
+        var svw=sv.videoWidth, svh=sv.videoHeight;
+        if(layMode==="split"){
+          var topH=layoutSplitTopH(W,H);
+          var sampleRect, personRect;
+          if(laySwap){ personRect={x:0,y:0,w:W,h:H-topH}; sampleRect={x:0,y:H-topH,w:W,h:topH}; }
+          else { sampleRect={x:0,y:0,w:W,h:topH}; personRect={x:0,y:topH,w:W,h:H-topH}; }
+          drawCover(ctx, sv, svw, svh, sampleRect.x, sampleRect.y, sampleRect.w, sampleRect.h);
+          ctx.save();
+          try{ ctx.filter=combinedFilter(); }catch(e){}
+          drawCover(ctx, v, vw, vh, personRect.x, personRect.y, personRect.w, personRect.h);
+          ctx.restore();
+          ctx.fillStyle="#e2ac3c";
+          ctx.fillRect(0, (laySwap? H-topH : topH)-3, W, 6);
+        } else {
+          /* Kiểu 1: mẫu phủ kín, người ở góc */
+          drawCover(ctx, sv, svw, svh, 0, 0, W, H);
+          var pw=Math.round(W*laySize/100);
+          var ph= layShape==="rect" ? Math.round(pw*4/3) : pw;
+          var mg=Math.round(W*0.035);
+          var px= (layCorner==="tl"||layCorner==="bl") ? mg : W-pw-mg;
+          var py= (layCorner==="tl"||layCorner==="tr") ? mg : H-ph-mg;
+          if(layBgRemove){
+            /* Tách nền: vẽ người vào canvas nhỏ, lấy màu nền từ 4 góc,
+               làm trong suốt các điểm ảnh gần màu nền (mềm ở viền). */
+            if(pipCanvas.width!==pw || pipCanvas.height!==ph){ pipCanvas.width=pw; pipCanvas.height=ph; }
+            pipCtx.clearRect(0,0,pw,ph);
+            drawCover(pipCtx, v, vw, vh, 0, 0, pw, ph);
+            try{
+              var img=pipCtx.getImageData(0,0,pw,ph), d=img.data;
+              function cornerAvg(cx0, cy0){
+                var r=0,g=0,b=0,n=0, rad=Math.max(2, Math.round(pw*0.04));
+                for(var yy=cy0; yy<Math.min(ph, cy0+rad); yy++) for(var xx=cx0; xx<Math.min(pw, cx0+rad); xx++){
+                  var ii=(yy*pw+xx)*4; r+=d[ii]; g+=d[ii+1]; b+=d[ii+2]; n++;
+                }
+                return n? [r/n,g/n,b/n] : [0,0,0];
+              }
+              var c1=cornerAvg(0,0), c2=cornerAvg(pw-Math.round(pw*0.04),0),
+                  c3=cornerAvg(0,ph-Math.round(pw*0.04)), c4=cornerAvg(pw-Math.round(pw*0.04), ph-Math.round(pw*0.04));
+              var br=(c1[0]+c2[0]+c3[0]+c4[0])/4, bgc=(c1[1]+c2[1]+c3[1]+c4[1])/4, bb=(c1[2]+c2[2]+c3[2]+c4[2])/4;
+              var thr=laySens*2.4, feather=30;
+              for(var pi=0; pi<d.length; pi+=4){
+                var dr=d[pi]-br, dg=d[pi+1]-bgc, db=d[pi+2]-bb;
+                var dist=Math.sqrt(dr*dr+dg*dg+db*db);
+                if(dist<thr) d[pi+3]=0;
+                else if(dist<thr+feather) d[pi+3]=Math.round(d[pi+3]*(dist-thr)/feather);
+              }
+              pipCtx.putImageData(img,0,0);
+            }catch(e){}
+            ctx.save();
+            ctx.shadowColor="rgba(0,0,0,.45)"; ctx.shadowBlur=Math.round(W*0.02); ctx.shadowOffsetY=Math.round(W*0.006);
+            ctx.drawImage(pipCanvas, px, py);
+            ctx.restore();
+          } else {
+            ctx.save();
+            ctx.shadowColor="rgba(0,0,0,.45)"; ctx.shadowBlur=Math.round(W*0.02); ctx.shadowOffsetY=Math.round(W*0.006);
+            ctx.beginPath();
+            if(layShape==="circle"){ ctx.ellipse(px+pw/2, py+ph/2, pw/2, ph/2, 0, 0, Math.PI*2); }
+            else if(layShape==="rounded" && ctx.roundRect){ ctx.roundRect(px, py, pw, ph, Math.round(pw*0.09)); }
+            else { ctx.rect(px, py, pw, ph); }
+            ctx.fillStyle="#111"; ctx.fill();
+            ctx.shadowColor="transparent";
+            ctx.clip();
+            try{ ctx.filter=combinedFilter(); }catch(e){}
+            drawCover(ctx, v, vw, vh, px, py, pw, ph);
+            ctx.restore();
+            ctx.save();
+            ctx.beginPath();
+            if(layShape==="circle"){ ctx.ellipse(px+pw/2, py+ph/2, pw/2, ph/2, 0, 0, Math.PI*2); }
+            else if(layShape==="rounded" && ctx.roundRect){ ctx.roundRect(px, py, pw, ph, Math.round(pw*0.09)); }
+            else { ctx.rect(px, py, pw, ph); }
+            ctx.lineWidth=Math.max(5, Math.round(W*0.006)); ctx.strokeStyle="#ffffff"; ctx.stroke();
+            ctx.restore();
+          }
+        }
+      } else {
+        // cover-fit source into the recorded ratio (W x H) with zoom factor
+        var base=Math.max(W/vw, H/vh);
+        var z=zoomFactor(Math.max(0,t), range.dur);
+        var dw=vw*base*z, dh=vh*base*z;
+        ctx.save();
+        try{ ctx.filter=combinedFilter(); }catch(e){}
+        ctx.drawImage(v,(W-dw)/2,(H-dh)/2,dw,dh);
+        ctx.restore();
+      }
+      // burned-in captions (only in the exported file, chosen by the user)
+      if($("capEnable").checked && $("capFromScript").checked){
+        var txt=capAt(v.currentTime);
+        if(txt){
+          var fs=parseInt($("capSizeRange").value,10)*2.4*(Math.min(W,H)/720);
+          ctx.font="800 "+fs+"px system-ui, sans-serif";
+          ctx.textAlign="center"; ctx.textBaseline="middle";
+          var lines=wrapLines(ctx, txt, W*0.86);
+          var lh=fs*1.32, blockH=lines.length*lh;
+          var cy= editState.pos==="pos-top"? H*0.10+blockH/2 : editState.pos==="pos-center"? H/2 : H*0.90-blockH/2;
+          if(editState.style==="box"){
+            var maxW=0; lines.forEach(function(l){ maxW=Math.max(maxW, ctx.measureText(l).width); });
+            ctx.fillStyle="rgba(0,0,0,.55)";
+            var bw=maxW+44, bh=blockH+26, bx=(W-bw)/2, by=cy-bh/2;
+            ctx.beginPath();
+            if(ctx.roundRect) ctx.roundRect(bx,by,bw,bh,16); else ctx.rect(bx,by,bw,bh);
+            ctx.fill();
+            ctx.fillStyle="#fff";
+            lines.forEach(function(l,i){ ctx.fillText(l, W/2, cy-blockH/2+lh*(i+0.5)); });
+          } else {
+            ctx.lineJoin="round";
+            ctx.strokeStyle="rgba(0,0,0,.92)"; ctx.lineWidth=fs*0.28;
+            ctx.fillStyle= editState.style==="yellow"? "#ffe45e":"#ffffff";
+            lines.forEach(function(l,i){
+              var y=cy-blockH/2+lh*(i+0.5);
+              ctx.strokeText(l, W/2, y); ctx.fillText(l, W/2, y);
+            });
+          }
+        }
+      }
+      raf=requestAnimationFrame(draw);
+    }
+  });
+
+  /* =====================================================================
+     VIDEO GẦN ĐÂY — lưu bằng IndexedDB ngay trên thiết bị người dùng.
+     Mỗi lần quay xong (và mỗi lần xuất bản edit xong) tự lưu 1 bản, giữ
+     TỐI ĐA 5 video mới nhất — quá 5 thì tự xoá video cũ nhất. Video không
+     rời khỏi máy người dùng. Mọi lỗi lưu (hết bộ nhớ, trình duyệt chặn…)
+     đều được nuốt gọn: quay + tải về vẫn chạy bình thường, chỉ báo nhẹ.
+     ===================================================================== */
+  var RECENT_MAX = 5;
+  var IDB_NAME = "hannahedit-videos-v2";
+  var IDB_STORE = "videos";
+  var recentPlayUrl = null;
+  var recentPlayId = null;
+  var recentPlayRec = null;
+  var recentItemUrls = [];   // URL blob đã nạp sẵn cho các nút tải trong danh sách — thu hồi khi vẽ lại danh sách
+
+  function idbOpen(){
+    return new Promise(function(resolve, reject){
+      if(!window.indexedDB){ reject(new Error("no-idb")); return; }
+      var req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = function(){
+        var db = req.result;
+        if(!db.objectStoreNames.contains(IDB_STORE)){
+          db.createObjectStore(IDB_STORE, { keyPath:"id" });
+        }
+      };
+      req.onsuccess = function(){ resolve(req.result); };
+      req.onerror = function(){ reject(req.error || new Error("idb-open")); };
+      req.onblocked = function(){ reject(new Error("idb-blocked")); };
+    });
+  }
+  function idbTx(mode, fn){
+    return idbOpen().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction(IDB_STORE, mode);
+        var store = tx.objectStore(IDB_STORE);
+        var out;
+        try{ out = fn(store); }catch(e){ reject(e); return; }
+        tx.oncomplete = function(){ try{ db.close(); }catch(e){} resolve(out && out._value !== undefined ? out._value : out); };
+        tx.onerror = function(){ try{ db.close(); }catch(e){} reject(tx.error || new Error("idb-tx")); };
+        tx.onabort = function(){ try{ db.close(); }catch(e){} reject(tx.error || new Error("idb-abort")); };
+      });
+    });
+  }
+  function idbGetAll(){
+    return idbOpen().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction(IDB_STORE, "readonly");
+        var req = tx.objectStore(IDB_STORE).getAll();
+        req.onsuccess = function(){
+          try{ db.close(); }catch(e){}
+          var arr = req.result || [];
+          arr.sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); });
+          resolve(arr);
+        };
+        req.onerror = function(){ try{ db.close(); }catch(e){} reject(req.error || new Error("idb-getall")); };
+      });
+    });
+  }
+  function fmtBytes(n){
+    if(!n && n!==0) return "";
+    if(n < 1024) return n + " B";
+    if(n < 1048576) return (n/1024).toFixed(0) + " KB";
+    return (n/1048576).toFixed(1).replace(".", ",") + " MB";
+  }
+  function fmtWhen(ts){
+    try{
+      return new Date(ts).toLocaleString("vi-VN", { hour:"2-digit", minute:"2-digit", day:"2-digit", month:"2-digit", year:"numeric" });
+    }catch(e){ return ""; }
+  }
+  function saveRecentVideo(blob, meta){
+    // Không bao giờ ném lỗi ra ngoài: lưu hỏng thì chỉ báo nhẹ.
+    // Trả về id của bản vừa lưu để nút Xoá ở thẻ kết quả xoá đúng bản đó.
+    if(!blob || !blob.size) return null;
+    meta = meta || {};
+    var rec = {
+      id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+      blob: blob,
+      createdAt: Date.now(),
+      ratioLabel: meta.ratioLabel || "",
+      width: meta.width || 0,
+      height: meta.height || 0,
+      kind: meta.kind || "goc",
+      ext: meta.ext || ((blob.type||"").indexOf("mp4")>=0 ? "mp4" : "webm")
+    };
+    idbTx("readwrite", function(store){ store.put(rec); })
+      .then(function(){ return idbGetAll(); })
+      .then(function(all){
+        // Quá 5 video: xoá các video cũ nhất (cuối danh sách đã sắp xếp mới → cũ).
+        var extra = all.slice(RECENT_MAX);
+        if(!extra.length) return null;
+        return idbTx("readwrite", function(store){
+          extra.forEach(function(r){ store.delete(r.id); });
+        });
+      })
+      .then(function(){
+        renderRecentVideos();
+        toast("Đã lưu vào mục Video gần đây trên máy này");
+      })
+      .catch(function(){
+        toast("Không lưu được bản gần đây (có thể bộ nhớ máy đã đầy) — video vẫn tải về bình thường nhé");
+      });
+    return rec.id;
+  }
+  function closeRecentPlayer(){
+    var v = $("recentPlayer");
+    try{ v.pause(); }catch(e){}
+    v.removeAttribute("src"); try{ v.load(); }catch(e){}
+    if(recentPlayUrl){ URL.revokeObjectURL(recentPlayUrl); recentPlayUrl = null; }
+    recentPlayId = null;
+    recentPlayRec = null;
+    var rdl = $("recentDownload");
+    if(rdl){ rdl._armedBlob = null; rdl._armedUrl = null; }
+    $("dlAltRecent").hidden = true;
+    $("recentPlayerWrap").hidden = true;
+  }
+  function playRecent(rec){
+    closeRecentPlayer();
+    if(!rec.blob) return;
+    recentPlayUrl = URL.createObjectURL(rec.blob);
+    recentPlayId = rec.id;
+    recentPlayRec = rec;
+    var v = $("recentPlayer");
+    v.src = recentPlayUrl;
+    var a = $("recentDownload");
+    a.href = recentPlayUrl;
+    a.download = "video-gan-day." + (rec.ext || "webm");
+    a._armedBlob = rec.blob;
+    a._armedUrl = recentPlayUrl;
+    armSaveHelpers("dlAltRecent", "openRecentTab", "shareRecentBtn", "recent", rec.blob, "video-gan-day." + (rec.ext || "webm"));
+    $("recentPlayerWrap").hidden = false;
+    var p = v.play(); if(p && p.catch) p.catch(function(){});
+    $("recentPlayerWrap").scrollIntoView({ behavior:"smooth", block:"nearest" });
+  }
+  function deleteRecent(rec, btn){
+    btn.disabled = true;
+    idbTx("readwrite", function(store){ store.delete(rec.id); })
+      .then(function(){
+        if(recentPlayId === rec.id) closeRecentPlayer();
+        renderRecentVideos();
+        toast("Đã xoá video khỏi mục Video gần đây");
+      })
+      .catch(function(){
+        btn.disabled = false;
+        toast("Chưa xoá được video này — chị thử lại giúp nhé");
+      });
+  }
+  function renderRecentVideos(){
+    var list = $("recentList"), empty = $("recentEmpty"), meta = $("recentMeta");
+    if(!list) return;
+    idbGetAll().then(function(all){
+      // Vẽ lại danh sách: thu hồi các URL đã nạp cho nút tải của danh sách cũ.
+      recentItemUrls.forEach(function(u){ URL.revokeObjectURL(u); });
+      recentItemUrls = [];
+      list.innerHTML = "";
+      var total = 0;
+      all.forEach(function(r){ total += (r.blob && r.blob.size) || 0; });
+      empty.hidden = all.length > 0;
+      meta.innerHTML = all.length
+        ? "Đang lưu <b>" + all.length + "/" + RECENT_MAX + " video</b> · Tổng dung lượng: <b>" + fmtBytes(total) + "</b>"
+        : "";
+      all.forEach(function(rec){
+        var item = document.createElement("div");
+        item.className = "recent-item";
+        var info = document.createElement("div");
+        info.className = "recent-info";
+        var title = document.createElement("b");
+        title.textContent = rec.kind === "edit" ? "Video đã edit" : "Video gốc";
+        var sub = document.createElement("span");
+        var bits = [];
+        if(rec.createdAt) bits.push("Quay lúc " + fmtWhen(rec.createdAt));
+        if(rec.ratioLabel) bits.push("Khung " + rec.ratioLabel);
+        if(rec.blob && rec.blob.size) bits.push(fmtBytes(rec.blob.size));
+        sub.textContent = bits.join(" · ");
+        info.appendChild(title); info.appendChild(sub);
+        var actions = document.createElement("div");
+        actions.className = "recent-actions";
+        var bView = document.createElement("button");
+        bView.type = "button"; bView.className = "mini-btn"; bView.textContent = "▶ Xem";
+        bView.addEventListener("click", function(){ playRecent(rec); });
+        // Nút tải là thẻ <a> THẬT, nạp sẵn URL blob của đúng video này ngay
+        // khi vẽ danh sách — cú bấm của người dùng đi thẳng bằng cơ chế tải
+        // gốc của trình duyệt, không bấm giả lên thẻ tạm (đường bấm giả là
+        // đường đã làm rớt file ở luồng sau biểu mẫu).
+        var bDl = document.createElement("a");
+        bDl.className = "mini-btn"; bDl.textContent = "⬇ Tải về";
+        if(rec.blob){
+          var durl = URL.createObjectURL(rec.blob);
+          recentItemUrls.push(durl);
+          bDl.href = durl;
+          bDl.download = "video-gan-day." + (rec.ext || "webm");
+          bDl._armedBlob = rec.blob;
+          bDl._armedUrl = durl;
+          bDl.addEventListener("click", function(ev){
+            if(useShareSavePath()){
+              ev.preventDefault();
+              shareSaveBlob(rec.blob, "video-gan-day." + (rec.ext || "webm"), "dlDiagRecent", "recentList");
+            } else {
+              setDlDiag("dlDiagRecent", diagText("recentList", rec.blob)+" · tải từ danh sách Video gần đây");
+              toast("Đang tải video về máy…");
+            }
+            maybeShowInviteAfterDownload();
+          });
+        } else {
+          bDl.href = "#";
+          bDl.addEventListener("click", function(ev){ ev.preventDefault(); toast("Video này chưa sẵn sàng để tải — chị bấm Xem rồi tải trong khung xem nhé"); });
+        }
+        var bDel = document.createElement("button");
+        bDel.type = "button"; bDel.className = "mini-btn"; bDel.textContent = "Xoá";
+        bDel.addEventListener("click", function(){ deleteRecent(rec, bDel); });
+        actions.appendChild(bView); actions.appendChild(bDl); actions.appendChild(bDel);
+        item.appendChild(info); item.appendChild(actions);
+        list.appendChild(item);
+      });
+    }).catch(function(){
+      // IndexedDB không dùng được trên trình duyệt này: hiện trạng thái trống, không làm phiền thêm.
+      empty.hidden = false;
+      meta.textContent = "";
+    });
+  }
+  $("recentCloseBtn").addEventListener("click", closeRecentPlayer);
+  $("recentDownload").addEventListener("click", function(e){
+    // Tải thẳng từ Video gần đây — không qua biểu mẫu. Nút đã được nạp sẵn
+    // URL của đúng video đang xem ngay từ lúc bấm Xem — cú bấm này để
+    // nguyên cho cơ chế tải gốc của thẻ <a download> chạy, chỉ khi nút chưa
+    // nạp đúng video mới gắn URL mới ngay trong cú bấm.
+    if(recentPlayRec && recentPlayRec.blob){
+      if(useShareSavePath()){
+        e.preventDefault();
+        shareSaveBlob(recentPlayRec.blob, "video-gan-day." + (recentPlayRec.ext || "webm"), "dlDiagRecent", "recentDownload");
+        maybeShowInviteAfterDownload();
+        return;
+      }
+      if(!anchorArmedFor(this, recentPlayRec.blob)){
+        armAnchorDownload(this, recentPlayRec.blob, "video-gan-day." + (recentPlayRec.ext || "webm"));
+        setDlDiag("dlDiagRecent", diagText("recentDownload", recentPlayRec.blob)+" · nút vừa được nạp lại URL trong cú bấm này");
+      } else {
+        setDlDiag("dlDiagRecent", diagText("recentDownload", recentPlayRec.blob)+" · nút đã nạp sẵn URL từ trước, cú bấm đi thẳng");
+      }
+      toast("Đang tải video về máy…");
+      maybeShowInviteAfterDownload();
+    } else {
+      e.preventDefault();
+      setDlDiag("dlDiagRecent", diagText("recentDownload", null)+" · bấm nhưng chưa chọn video nào để xem");
+    }
+  });
+
+  /* ---------- tabs: work / guide ---------- */
+  function showView(guide){
+    $("viewWork").hidden = guide;
+    $("viewGuide").hidden = !guide;
+    $("tabWork").classList.toggle("sel", !guide);
+    $("tabGuide").classList.toggle("sel", guide);
+    $("tabWork").setAttribute("aria-selected", String(!guide));
+    $("tabGuide").setAttribute("aria-selected", String(guide));
+    window.scrollTo({top:0, behavior:"smooth"});
+    if(!guide){ clampOffset(); drawProgress(); }
+  }
+  $("tabWork").addEventListener("click", function(){ showView(false); });
+  $("tabGuide").addEventListener("click", function(){ showView(true); });
+  $("goWorkBtn").addEventListener("click", function(){ showView(false); });
+
+  /* ---------- init ---------- */
+  currentVideoIndex = getVideoCount();
+  updateGreeting();
+  flushLeadQueue();
+  refreshEnvNotes();
+  renderRecentVideos();
+  shade.style.opacity = shadeRange.value/100;
+  renderScript();
+  window.addEventListener("resize", function(){ clampOffset(); drawProgress(); });
+})();
+</script>
+</body>
+</html>
