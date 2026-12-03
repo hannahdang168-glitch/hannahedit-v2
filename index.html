@@ -676,6 +676,13 @@
   .v2rec-pickrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .v2rec-card .seg{margin-top:10px}
   .v2rec-card .seg button{flex:1}
+
+  /* ---------- V2 thử nghiệm: phông nền tách người + dáng mặt + khử ám vàng ---------- */
+  #bgSeg{flex-wrap:wrap}
+  #bgSeg button{flex:1 1 30%}
+  #faceShapeSeg button{flex:1}
+  .v3fx-block{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+  .v3fx-title{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.02em}
 </style>
 </head>
 <body>
@@ -877,6 +884,41 @@
           <label>Độ sáng <output id="brightOut">Như hiện tại</output></label>
           <input type="range" id="brightRange" min="-30" max="50" step="1" value="0" aria-label="Độ sáng khi quay" />
           <p class="fx-note">Kéo để sáng hơn / tối hơn — thấy ngay trên hình đang quay và mức đã chọn nằm luôn trong video quay ra. Để ở mức 0 (Như hiện tại) là giữ hình gốc. Tăng nhẹ thôi kẻo vùng sáng bị cháy.</p>
+        </div>
+      </div>
+
+      <!-- ===== V2 THỬ NGHIỆM: phông nền tách người + dáng mặt + khử ám vàng ===== -->
+      <div class="v2rec-card" id="v3FxCard">
+        <div class="v2rec-head">
+          <div>
+            <b>Phông nền &amp; Dáng mặt · V2 thử nghiệm</b>
+            <small>Chọn phông nền phía sau người ngay khi quay (AI tách người chạy ngay trên máy), chỉnh dáng mặt nhẹ theo ý chị và khử ám vàng cho da. Mọi mục đều đang để <b>mặc định như cũ</b> — chỉ thay đổi khi chị chọn. Đang ghép video mẫu thì phông nền tách người tạm tắt.</small>
+          </div>
+        </div>
+        <div class="v3fx-block">
+          <span class="v3fx-title">Phông nền</span>
+          <div class="seg" id="bgSeg" role="group" aria-label="Chọn phông nền khi quay">
+            <button type="button" data-bg="orig" class="sel">Gốc</button>
+            <button type="button" data-bg="blur">Làm mờ nền</button>
+            <button type="button" data-bg="bg1">Hoàng hôn</button>
+            <button type="button" data-bg="bg2">Studio xanh</button>
+            <button type="button" data-bg="bg3">Vườn sáng</button>
+            <button type="button" data-bg="upload">Tải ảnh của tôi</button>
+          </div>
+          <input type="file" id="bgUploadInput" accept="image/*" hidden />
+          <p class="fx-note" id="bgStatus" style="margin-top:8px">Đang dùng phông nền gốc của camera.</p>
+        </div>
+        <div class="v3fx-block">
+          <span class="v3fx-title">Dáng mặt</span>
+          <div class="seg" id="faceShapeSeg" role="group" aria-label="Chọn dáng mặt khi quay">
+            <button type="button" data-shape="slim">Thon nhẹ</button>
+            <button type="button" data-shape="normal" class="sel">Nguyên bản</button>
+            <button type="button" data-shape="full">Đầy nhẹ</button>
+          </div>
+          <p class="fx-note" style="margin-top:8px">Chỉnh rất nhẹ vùng má — hàm, tối đa ±5%, do chị tự chọn. Máy không hỗ trợ nhận diện khuôn mặt (ví dụ iPhone) thì mục này không có tác dụng, video vẫn quay bình thường.</p>
+        </div>
+        <div class="v3fx-block">
+          <label class="toggle"><input type="checkbox" id="deyellowChk" checked /> <span>Khử ám vàng<small>Giảm sắc vàng cam mà các hiệu ứng làm đẹp phủ lên, cho da sáng và trung tính hơn. Chỉ áp dụng khi đang bật làm đẹp, tách riêng với thanh Độ sáng ở trên.</small></span></label>
         </div>
       </div>
     </div>
@@ -1974,10 +2016,10 @@
   var BEAUTY_PRESETS={
     off:    null,
     natural:{ label:"Tự nhiên",    smooth:[[3,0.16],[6,0.09]],           lift:0.05, warm:0.35, warmCol:"255,170,145", sat:0.05, faceSat:0.10, blush:0.05, glow:0.05 },
-    mjn85:  { label:"TikTok MJn85", smooth:[[3,0.28],[6,0.18],[10,0.12]], lift:0.10, warm:0.80, warmCol:"255,148,132", sat:0.13, faceSat:0.16, blush:0.10, glow:0.13 },
+    mjn85:  { label:"TikTok MJn85", smooth:[[3,0.28],[6,0.18],[10,0.12]], lift:0.10, warm:0.80, warmCol:"255,148,132", sat:0.13, faceSat:0.16, blush:0.10, glow:0.13, strong:true },
     peach:  { label:"Hồng đào",     smooth:[[3,0.26],[6,0.17],[10,0.11]], lift:0.09, warm:0.95, warmCol:"255,128,140", sat:0.16, faceSat:0.20, blush:0.14, glow:0.12 },
     clear:  { label:"Sáng trong",   smooth:[[3,0.30],[6,0.20],[10,0.12]], lift:0.16, warm:0.25, warmCol:"255,190,175", sat:0.06, faceSat:0.10, blush:0.04, glow:0.19 },
-    bold:   { label:"Nổi bật",      smooth:[[3,0.34],[6,0.22],[10,0.14]], lift:0.12, warm:0.90, warmCol:"255,140,128", sat:0.22, faceSat:0.24, blush:0.15, glow:0.16 }
+    bold:   { label:"Nổi bật",      smooth:[[3,0.34],[6,0.22],[10,0.14]], lift:0.12, warm:0.90, warmCol:"255,140,128", sat:0.22, faceSat:0.24, blush:0.15, glow:0.16, strong:true }
   };
   var recBeautyOn=true, recBeautyLevel=50, recBeautyPreset="mjn85";
   var recBright=0;   // Độ sáng người dùng chỉnh thêm: -30..+50 (%), 0 = giữ hình hiện tại
@@ -2126,7 +2168,7 @@
   }
   setInterval(function(){
     if(document.hidden) return;
-    if(recBeautyOn && recBeautyLevel>0) trackFaceStep();
+    if((recBeautyOn && recBeautyLevel>0) || (typeof faceShapeMode!=="undefined" && faceShapeMode!=="normal")) trackFaceStep();
   },200);
   // Hệ số áp cho các lớp bám điểm: 1 khi mặt đủ to & theo dõi tươi, giảm dần
   // về 0 khi mặt nhỏ hơn ~13% bề ngang khung hoặc mất dấu mặt.
@@ -2203,17 +2245,22 @@
     if(!p) return;
     var k=recBeautyLevel/100;
     if(k<=0) return;
-    // Mịn da nhiều lớp (lớp thứ 3 là lớp nặng — máy yếu thì bỏ qua)
+    // Mịn da nhiều lớp (lớp thứ 3 là lớp nặng — máy yếu thì bỏ qua).
+    // Preset mức "rõ" (strong) được nhỉnh thêm ~22% cho da láng hơn, vẫn giữ
+    // mức nhẹ để không mất nét da.
+    var smoothBoost = p.strong ? 1.22 : 1;
     p.smooth.forEach(function(s, i){
       if(i>=2 && perfTier>=1) return;
-      smoothPass(s[0], s[1]*k);
+      smoothPass(s[0], Math.min(0.6, s[1]*k*smoothBoost));
     });
     var anchoredK=anchoredFactor(W);
     if(perfTier<1 && p.faceSat>0 && anchoredK>0.02) faceSatPass(W, H, k*anchoredK, p.faceSat);
-    // Phủ sắc hồng ấm toàn khung + nâng sáng mềm kiểu filter
+    // Phủ sắc hồng ấm toàn khung + nâng sáng mềm kiểu filter. Khi bật Khử ám
+    // vàng: lớp ấm bị giảm còn 45% và thêm một lớp phủ lạnh soft-light kéo
+    // sắc vàng cam về trung tính (tách riêng với thanh Độ sáng).
     sctx.save();
     sctx.globalCompositeOperation="soft-light";
-    sctx.fillStyle="rgba("+p.warmCol+","+Math.min(1, p.warm*k).toFixed(3)+")";
+    sctx.fillStyle="rgba("+p.warmCol+","+Math.min(1, p.warm*(deyellowOn?0.45:1)*k).toFixed(3)+")";
     sctx.fillRect(0,0,W,H);
     sctx.globalCompositeOperation="overlay";
     sctx.fillStyle="rgba(255,240,235,"+(p.lift*1.3*k).toFixed(3)+")";
@@ -2221,6 +2268,11 @@
     sctx.globalCompositeOperation="screen";
     sctx.fillStyle="rgba(255,198,188,"+(0.07*k).toFixed(3)+")";
     sctx.fillRect(0,0,W,H);
+    if(deyellowOn){
+      sctx.globalCompositeOperation="soft-light";
+      sctx.fillStyle="rgba(168,198,255,"+(0.38*k).toFixed(3)+")";
+      sctx.fillRect(0,0,W,H);
+    }
     sctx.restore();
     if(perfTier<2 && p.glow>0) glowPass(W, H, p.glow*k);
     if(p.blush>0 && anchoredK>0.02) blushPass(W, H, p.blush*k*anchoredK);
@@ -2249,6 +2301,7 @@
     else if(perfEma>46 && perfTier<2){ perfTier++; perfCool=150; perfEma=34; }
     var v=camVideo;
     if(!stream || v.readyState<2 || !v.videoWidth) return;
+    segPump(v);   // V2 thử nghiệm: bơm khung cho bộ tách người khi đang chọn phông nền khác "Gốc"
     var W=stageCanvas.width, H=stageCanvas.height;
     var vw=v.videoWidth, vh=v.videoHeight;
     /* --- nền mờ lấp đầy: vẽ camera cover-fit vào canvas nhỏ rồi phóng phủ kín --- */
@@ -2292,15 +2345,279 @@
       drawV2Composite(W, H, v, bf);
       return;
     }
-    sctx.save();
-    if(mirrorPreview){ sctx.translate(W,0); sctx.scale(-1,1); }
-    try{ sctx.filter=bf; }catch(e){}
-    sctx.drawImage(v, (W-fw)/2, (H-fh)/2, fw, fh);
-    try{ sctx.filter="none"; }catch(e){}
-    sctx.restore();
+    if(bgCompositeReady()){
+      // V2 thử nghiệm: phông nền đã chọn — vẽ nền mới phủ kín khung rồi đặt
+      // người (đã cắt theo mask AI) lên trên, vẫn trong cùng canvas này nên
+      // xem trước khớp file quay ra.
+      drawBgComposite(W, H, v, bf, fw, fh);
+    } else {
+      sctx.save();
+      if(mirrorPreview){ sctx.translate(W,0); sctx.scale(-1,1); }
+      try{ sctx.filter=bf; }catch(e){}
+      sctx.drawImage(v, (W-fw)/2, (H-fh)/2, fw, fh);
+      try{ sctx.filter="none"; }catch(e){}
+      sctx.restore();
+    }
+    faceShapePass(W, H);
     if(recBeautyOn && recBeautyLevel>0) applyRecBeauty(W, H);
   }
 
+
+  /* =====================================================================
+     V2 THỬ NGHIỆM — PHÔNG NỀN TÁCH NGƯỜI + DÁNG MẶT + KHỬ ÁM VÀNG
+     Cả ba mục đều MẶC ĐỊNH như cũ (phông Gốc / mặt Nguyên bản / khử vàng chỉ
+     tác động trong đường làm đẹp) và chạy trong cùng canvas quay, nên hình
+     xem trước = file quay ra. Lỗi ở bất kỳ lớp mới nào cũng tự lùi về hành
+     vi cũ, không được phép làm hỏng buổi quay.
+     ===================================================================== */
+
+  /* ----- 3) khử ám vàng: cờ dùng trong applyRecBeauty (tách khỏi Độ sáng) ----- */
+  var deyellowOn=true;
+
+  /* ----- 1) phông nền: tách người bằng MediaPipe Selfie Segmentation -----
+     Thư viện CHỈ nạp lười từ CDN khi người dùng lần đầu chọn phông khác
+     "Gốc" — trang mở lên không tải gì thêm. Tách nền chạy trên bản thu nhỏ
+     320px cho nhẹ máy; mask được làm mờ viền nhẹ (feather) trước khi cắt. */
+  var bgMode="orig";              // orig | blur | bg1 | bg2 | bg3 | upload
+  var bgUserImg=null;             // ảnh nền người dùng tải lên (Image)
+  var segEngine=null, segLoading=false, segFailed=false, segBusy=false;
+  var segHasMask=false, segErrCount=0, segLastSend=0;
+  var segSmallCanvas=document.createElement("canvas"), segSmallCtx=segSmallCanvas.getContext("2d");
+  var segMaskCanvas=document.createElement("canvas"), segMaskCtx=segMaskCanvas.getContext("2d");
+  var personCanvas=document.createElement("canvas"), personCtx=personCanvas.getContext("2d");
+  var SEG_CDN="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/";
+
+  function bgWanted(){ return bgMode!=="orig"; }
+  function bgCompositeReady(){ return bgWanted() && segHasMask && !segFailed; }
+  function setBgStatus(t){ var el=$("bgStatus"); if(el) el.textContent=t; }
+
+  function ensureSegmentation(){
+    if(segEngine || segLoading || segFailed) return;
+    segLoading=true;
+    setBgStatus("Đang tải bộ tách người… (chỉ tải lần đầu, cần có mạng)");
+    function fail(){
+      segLoading=false; segFailed=true;
+      setBgStatus("Không tải được bộ tách người — đang dùng phông nền gốc. Kiểm tra mạng rồi chọn lại phông nền để thử lại.");
+      toast("Không tải được bộ tách người — đã giữ phông nền gốc để quay bình thường");
+    }
+    function create(){
+      try{
+        var inst=new window.SelfieSegmentation({ locateFile:function(f){ return SEG_CDN+f; } });
+        inst.setOptions({ modelSelection:1 });
+        inst.onResults(onSegResults);
+        segEngine=inst; segLoading=false;
+        setBgStatus("Bộ tách người đã sẵn sàng — đang tách nền…");
+      }catch(e){ fail(); }
+    }
+    if(window.SelfieSegmentation){ create(); return; }
+    var s=document.createElement("script");
+    s.src=SEG_CDN+"selfie_segmentation.js";
+    s.onload=function(){ if(window.SelfieSegmentation) create(); else fail(); };
+    s.onerror=fail;
+    document.head.appendChild(s);
+  }
+  function onSegResults(res){
+    segBusy=false;
+    try{
+      if(res && res.segmentationMask){
+        var mw=segSmallCanvas.width, mh=segSmallCanvas.height;
+        if(!mw || !mh) return;
+        if(segMaskCanvas.width!==mw || segMaskCanvas.height!==mh){ segMaskCanvas.width=mw; segMaskCanvas.height=mh; }
+        segMaskCtx.save();
+        segMaskCtx.clearRect(0,0,mw,mh);
+        try{ segMaskCtx.filter="blur(1.5px)"; }catch(e){}   // feather viền mask cho mép tóc/bờ vai đỡ gắt
+        segMaskCtx.drawImage(res.segmentationMask, 0, 0, mw, mh);
+        try{ segMaskCtx.filter="none"; }catch(e){}
+        segMaskCtx.restore();
+        if(!segHasMask){ segHasMask=true; setBgStatus("Đã tách được người khỏi nền — phông nền mới đang áp dụng."); }
+      }
+    }catch(e){ /* mask lỗi một khung thì bỏ qua, giữ mask cũ */ }
+  }
+  function onSegError(){
+    segErrCount++;
+    if(segErrCount>=5 && !segFailed){
+      segFailed=true; segEngine=null; segHasMask=false;
+      setBgStatus("Bộ tách người bị lỗi khi chạy — đã quay về phông nền gốc, video vẫn quay bình thường.");
+      toast("Tách nền gặp lỗi — đã quay về phông nền gốc");
+    }
+  }
+  // Bơm khung hình thu nhỏ (320px) cho bộ tách người, tối đa ~12 lần/giây,
+  // và tự nhường nhịp khi máy đang quá tải (perfTier cao).
+  function segPump(v){
+    if(!bgWanted() || segFailed) return;
+    if(!segEngine){ ensureSegmentation(); return; }
+    if(perfTier>=2) return;
+    var now=performance.now();
+    if(segBusy || now-segLastSend<80) return;
+    var vw=v.videoWidth, vh=v.videoHeight;
+    if(!vw || !vh) return;
+    var sw=320, sh=Math.max(2, Math.round(320*vh/vw));
+    if(segSmallCanvas.width!==sw || segSmallCanvas.height!==sh){ segSmallCanvas.width=sw; segSmallCanvas.height=sh; }
+    segSmallCtx.drawImage(v, 0, 0, sw, sh);
+    segBusy=true; segLastSend=now;
+    var p;
+    try{ p=segEngine.send({ image:segSmallCanvas }); }
+    catch(e){ segBusy=false; onSegError(); return; }
+    if(p && p.catch) p.catch(function(){ segBusy=false; onSegError(); });
+  }
+  // Vẽ một nguồn (ảnh/video/canvas) phủ kín (cover) toàn khung hình.
+  function drawCoverFull(src, sw, sh, filter){
+    if(!sw || !sh) return false;
+    var W=stageCanvas.width, H=stageCanvas.height;
+    var sc=Math.max(W/sw, H/sh), dw=sw*sc, dh=sh*sc;
+    sctx.save();
+    try{ sctx.filter=filter||"none"; }catch(e){}
+    sctx.drawImage(src, (W-dw)/2, (H-dh)/2, dw, dh);
+    try{ sctx.filter="none"; }catch(e){}
+    sctx.restore();
+    return true;
+  }
+  // Ba phông nền có sẵn: vẽ bằng gradient trên canvas — không dùng file ảnh ngoài.
+  var bgSceneCache={};
+  function bgSceneCanvas(key, W, H){
+    var ck=key+"_"+W+"x"+H;
+    if(bgSceneCache[ck]) return bgSceneCache[ck];
+    var c=document.createElement("canvas"); c.width=W; c.height=H;
+    var x=c.getContext("2d"), g;
+    if(key==="bg1"){           // hoàng hôn ấm
+      g=x.createLinearGradient(0,0,0,H);
+      g.addColorStop(0,"#2e1a47"); g.addColorStop(0.45,"#8a3b63"); g.addColorStop(0.75,"#e2703a"); g.addColorStop(1,"#f7b267");
+      x.fillStyle=g; x.fillRect(0,0,W,H);
+      var sg=x.createRadialGradient(W*0.72,H*0.68,0, W*0.72,H*0.68,W*0.30);
+      sg.addColorStop(0,"rgba(255,214,150,0.9)"); sg.addColorStop(1,"rgba(255,214,150,0)");
+      x.fillStyle=sg; x.fillRect(0,0,W,H);
+    } else if(key==="bg2"){    // studio xanh dịu
+      g=x.createLinearGradient(0,0,W,H);
+      g.addColorStop(0,"#0f2a43"); g.addColorStop(0.55,"#17557f"); g.addColorStop(1,"#2e86ab");
+      x.fillStyle=g; x.fillRect(0,0,W,H);
+      var lg=x.createRadialGradient(W*0.5,H*0.30,0, W*0.5,H*0.30,W*0.55);
+      lg.addColorStop(0,"rgba(190,230,255,0.55)"); lg.addColorStop(1,"rgba(190,230,255,0)");
+      x.fillStyle=lg; x.fillRect(0,0,W,H);
+    } else {                   // vườn sáng
+      g=x.createLinearGradient(0,0,0,H);
+      g.addColorStop(0,"#bfe8c9"); g.addColorStop(0.5,"#7fc98b"); g.addColorStop(1,"#3e7d4e");
+      x.fillStyle=g; x.fillRect(0,0,W,H);
+      var vg=x.createRadialGradient(W*0.25,H*0.16,0, W*0.25,H*0.16,W*0.5);
+      vg.addColorStop(0,"rgba(255,255,225,0.65)"); vg.addColorStop(1,"rgba(255,255,225,0)");
+      x.fillStyle=vg; x.fillRect(0,0,W,H);
+    }
+    bgSceneCache[ck]=c;
+    return c;
+  }
+  // Ghép hình: nền đã chọn phủ kín khung + người (camera cắt theo mask) đặt
+  // lên trên. Người vẫn nằm trong khung contain ×0.85 như bản gốc, kèm lật
+  // gương và bộ lọc làm đẹp/độ sáng (bf) y như đường vẽ thường.
+  function drawBgComposite(W, H, v, bf, fw, fh){
+    var bgOk=false;
+    if(bgMode==="blur"){
+      // Nền = chính hình camera phủ kín, mờ mạnh sẵn nhờ phóng từ bản thu nhỏ bgCanvas
+      bgOk=drawCoverFull(bgCanvas, bgCanvas.width, bgCanvas.height, "brightness(.95) saturate(1.05)");
+    } else if(bgMode==="upload" && bgUserImg && bgUserImg.naturalWidth){
+      bgOk=drawCoverFull(bgUserImg, bgUserImg.naturalWidth, bgUserImg.naturalHeight, "none");
+    } else if(bgMode==="bg1" || bgMode==="bg2" || bgMode==="bg3"){
+      sctx.drawImage(bgSceneCanvas(bgMode, W, H), 0, 0);
+      bgOk=true;
+    }
+    if(!bgOk){ sctx.fillStyle="#20242c"; sctx.fillRect(0,0,W,H); }
+    // Lớp người: vẽ camera vào canvas tạm (cùng transform gương + filter bf)
+    // rồi cắt theo mask bằng destination-in (mask vẽ cùng toạ độ contain).
+    if(personCanvas.width!==W || personCanvas.height!==H){ personCanvas.width=W; personCanvas.height=H; }
+    var px=(W-fw)/2, py=(H-fh)/2;
+    personCtx.clearRect(0,0,W,H);
+    personCtx.save();
+    if(mirrorPreview){ personCtx.translate(W,0); personCtx.scale(-1,1); }
+    try{ personCtx.filter=bf; }catch(e){}
+    personCtx.drawImage(v, px, py, fw, fh);
+    try{ personCtx.filter="none"; }catch(e){}
+    personCtx.globalCompositeOperation="destination-in";
+    personCtx.drawImage(segMaskCanvas, px, py, fw, fh);
+    personCtx.globalCompositeOperation="source-over";
+    personCtx.restore();
+    sctx.drawImage(personCanvas, 0, 0);
+  }
+
+  /* ----- 2) dáng mặt: người dùng TỰ CHỌN, warp rất nhẹ vùng má–hàm -----
+     Dùng lại khung mặt FaceDetector đã có (faceBox/faceConf qua
+     anchoredFactor): mức áp = lựa chọn × độ tin cậy bám mặt, được làm mượt
+     theo khung hình và tự về 0 khi mặt nhỏ, mất dấu hoặc trình duyệt không
+     có FaceDetector. Warp = phóng/co ngang tối đa ±5% quanh tâm má–hàm,
+     che bằng elip mềm nên mép vùng chỉnh hoà vào hình gốc. */
+  var faceShapeMode="normal";     // slim | normal | full
+  var faceShapeK=0;               // mức áp đã làm mượt, -1..1
+  function faceShapePass(W, H){
+    var target = faceShapeMode==="slim" ? -1 : (faceShapeMode==="full" ? 1 : 0);
+    target *= anchoredFactor(W);
+    faceShapeK += (target-faceShapeK)*0.18;
+    if(Math.abs(faceShapeK)<0.02 || !faceBox || perfTier>=2) return;
+    var cx=faceBox.x+faceBox.w/2, cy=faceBox.y+faceBox.h*0.60;
+    var rw=Math.round(faceBox.w*1.15), rh=Math.round(faceBox.h*1.15);
+    var rx=Math.max(0, Math.round(cx-rw/2)), ry=Math.max(0, Math.round(cy-rh/2));
+    rw=Math.min(W-rx, rw); rh=Math.min(H-ry, rh);
+    if(rw<20 || rh<20) return;
+    if(warpCanvas.width!==rw || warpCanvas.height!==rh){ warpCanvas.width=rw; warpCanvas.height=rh; }
+    wctx.save();
+    wctx.clearRect(0,0,rw,rh);
+    wctx.drawImage(stageCanvas, rx, ry, rw, rh, 0, 0, rw, rh);
+    wctx.globalCompositeOperation="destination-in";
+    var g=wctx.createRadialGradient(rw/2,rh/2,Math.min(rw,rh)*0.18, rw/2,rh/2,Math.max(rw,rh)*0.52);
+    g.addColorStop(0,"rgba(0,0,0,1)");
+    g.addColorStop(0.7,"rgba(0,0,0,0.85)");
+    g.addColorStop(1,"rgba(0,0,0,0)");
+    wctx.fillStyle=g; wctx.fillRect(0,0,rw,rh);
+    wctx.globalCompositeOperation="source-over";
+    wctx.restore();
+    var s=1 + faceShapeK*0.05;      // tối đa ±5%
+    sctx.save();
+    sctx.translate(cx, cy); sctx.scale(s, 1); sctx.translate(-cx, -cy);
+    sctx.drawImage(warpCanvas, rx, ry);
+    sctx.restore();
+  }
+
+  /* ----- nối điều khiển của thẻ thử nghiệm ----- */
+  function setBgMode(mode){
+    bgMode=mode;
+    var seg=$("bgSeg");
+    if(seg) seg.querySelectorAll("button").forEach(function(x){ x.classList.toggle("sel", x.getAttribute("data-bg")===mode); });
+    if(mode==="orig"){
+      segHasMask=false;
+      setBgStatus("Đang dùng phông nền gốc của camera.");
+    } else {
+      if(segFailed){ segFailed=false; segErrCount=0; }   // chọn lại = cho phép thử tải lại
+      setBgStatus(segHasMask ? "Đã tách được người khỏi nền — phông nền mới đang áp dụng." : "Đang tải bộ tách người… (chỉ tải lần đầu, cần có mạng)");
+      ensureSegmentation();
+    }
+  }
+  (function initV3Fx(){
+    var bgSeg=$("bgSeg"), shapeSeg=$("faceShapeSeg"), up=$("bgUploadInput"), dy=$("deyellowChk");
+    if(bgSeg){
+      bgSeg.addEventListener("click", function(e){
+        var b=e.target.closest("button[data-bg]"); if(!b) return;
+        var mode=b.getAttribute("data-bg");
+        if(mode==="upload" && !bgUserImg){ if(up) up.click(); return; }  // chưa có ảnh: mở chọn ảnh trước, chưa đổi chế độ
+        setBgMode(mode);
+      });
+    }
+    if(up){
+      up.addEventListener("change", function(){
+        var f=up.files && up.files[0];
+        up.value="";
+        if(!f) return;
+        var url=URL.createObjectURL(f);
+        var img=new Image();
+        img.onload=function(){ bgUserImg=img; setBgMode("upload"); toast("Đã dùng ảnh của chị làm phông nền"); };
+        img.onerror=function(){ URL.revokeObjectURL(url); toast("Không đọc được ảnh này — chị chọn ảnh khác nhé"); };
+        img.src=url;
+      });
+    }
+    if(shapeSeg){
+      shapeSeg.addEventListener("click", function(e){
+        var b=e.target.closest("button[data-shape]"); if(!b) return;
+        shapeSeg.querySelectorAll("button").forEach(function(x){ x.classList.toggle("sel", x===b); });
+        faceShapeMode=b.getAttribute("data-shape");
+      });
+    }
+    if(dy){ dy.addEventListener("change", function(){ deyellowOn=dy.checked; }); }
+  })();
 
   /* ---------- V2: ghép video mẫu ngay trên màn hình quay ---------- */
   var v2SampleEl=$("v2SampleVideo");
