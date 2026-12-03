@@ -998,7 +998,7 @@
 
 
       <section class="card result" id="resultCard">
-        <h3><span class="n">3</span> Video vừa quay xong</h3>
+        <h3 id="resultTitle"><span class="n">3</span> Video vừa quay xong</h3>
         <p class="hint">Ưng video này thì bấm tải về là xong. <b>Chưa ưng thì bấm nút Xoá ngay dưới video</b> để bỏ hẳn và quay lại. Phần edit bên dưới chỉ là tuỳ chọn thêm.</p>
         <div class="preview-wrap">
           <video id="resultVideo" controls playsinline></video>
@@ -1011,7 +1011,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
           Xoá video này — quay lại
         </button>
-        <p class="delete-video-hint">Bấm Xoá là video này bị xoá hẳn — kể cả bản đã lưu trong mục Video gần đây — để chị quay lại từ đầu.</p>
+        <p class="delete-video-hint" id="deleteResultHint">Bấm Xoá là video này bị xoá hẳn — kể cả bản đã lưu trong mục Video gần đây — để chị quay lại từ đầu.</p>
         <a class="big-dl" id="downloadLink" href="#" download="video-nhac-chu.webm">⬇ Tải video gốc về điện thoại ngay</a>
         <p class="dl-diag" id="dlDiagRaw" aria-live="polite">Thông tin tải (bản thử): chưa bấm nút này. Nếu bấm mà file chưa về, chụp dòng này gửi Jenny.</p>
         <div class="dl-alt" id="dlAltRaw" hidden>
@@ -1057,7 +1057,7 @@
             </div>
             <p class="feat-hint">Đốt phụ đề vào file xuất (khác chữ nhắc lúc quay — chữ nhắc không dính vào video).</p>
             <div class="feat-body">
-              <label class="toggle" style="margin-top:10px"><input type="checkbox" id="capFromScript" checked /> <span>Phụ đề lấy từ kịch bản<small>Tự chia câu theo thời lượng video</small></span></label>
+              <label class="toggle" style="margin-top:10px"><input type="checkbox" id="capFromScript" checked /> <span>Phụ đề lấy từ kịch bản<small>Tự chia câu theo thời lượng video, lấy từ ô kịch bản ở mục 1 — edit một video đã lưu thì dán kịch bản của chính video đó vào ô số 1 trước khi xuất</small></span></label>
               <div class="ctl">
                 <label style="margin-bottom:8px">Mẫu phụ đề</label>
                 <div class="seg" id="capStyleSeg">
@@ -1129,6 +1129,15 @@
             <p class="feat-hint">Áp mẫu làm đẹp đã chọn ở phần Trang điểm phía trên (Mịn da nhẹ / Trang điểm nhẹ) vào bản xuất. Tắt thì bản xuất không lọc làm đẹp — lúc quay vẫn thấy làm đẹp trên màn hình như thường.</p>
           </div>
 
+          <div class="feat off" id="featFade">
+            <div class="feat-head">
+              <span class="feat-name">Hiệu ứng mở / kết</span>
+              <span class="feat-state">Đang tắt</span>
+              <label class="switch"><input type="checkbox" id="fadeEnable" aria-label="Bật tắt hiệu ứng mờ đầu cuối video" /><span class="sw-track"></span></label>
+            </div>
+            <p class="feat-hint">Mờ dần vào ở đầu video và mờ dần ra ở cuối video (fade in / fade out) cho bản xuất thêm mượt. Hiệu ứng này chỉ áp vào bản xuất, khung xem trước giữ nguyên.</p>
+          </div>
+
           <div class="feat off" id="featLayout">
             <div class="feat-head">
               <span class="feat-name">Ghép video mẫu · Tách nền / Chia đôi</span>
@@ -1147,7 +1156,7 @@
               <div class="ctl">
                 <label style="margin-bottom:8px">Chọn kiểu bố cục</label>
                 <div class="layout-modes" id="layoutModeSeg" role="group" aria-label="Chọn kiểu bố cục ghép video">
-                  <button class="layout-mode-btn sel" type="button" data-layout="corner"><b>Kiểu 1 · Người ở góc</b><span>Video mẫu hiện lớn làm nền chính, người nói được tách nền và thu về một góc.</span></button>
+                  <button class="layout-mode-btn sel" type="button" data-layout="corner"><b>Kiểu 1 · Người tách nền phía dưới</b><span>Video mẫu hiện lớn làm nền chính, người nói được tách nền, thu nhỏ đặt ở phía dưới (chọn trái / giữa / phải hoặc góc trên).</span></button>
                   <button class="layout-mode-btn" type="button" data-layout="split"><b>Kiểu 2 · Chia đôi màn hình</b><span>Phía trên là video mẫu để chia sẻ, phía dưới là màn hình mình nói.</span></button>
                 </div>
               </div>
@@ -1166,12 +1175,13 @@
 
               <div id="cornerControls">
                 <div class="ctl">
-                  <label style="margin-bottom:8px">Góc đặt người nói</label>
+                  <label style="margin-bottom:8px">Vị trí đặt người nói</label>
                   <div class="seg" id="cornerSeg">
+                    <button type="button" data-corner="bc" class="sel">Dưới – giữa</button>
+                    <button type="button" data-corner="bl">Dưới – trái</button>
+                    <button type="button" data-corner="br">Dưới – phải</button>
                     <button type="button" data-corner="tl">Trên – trái</button>
                     <button type="button" data-corner="tr">Trên – phải</button>
-                    <button type="button" data-corner="bl">Dưới – trái</button>
-                    <button type="button" data-corner="br" class="sel">Dưới – phải</button>
                   </div>
                 </div>
                 <div class="ctl">
@@ -1183,10 +1193,18 @@
                   </div>
                 </div>
                 <div class="ctl">
-                  <label>Cỡ người ở góc <output id="cornerSizeOut">34% khung</output></label>
-                  <input type="range" id="cornerSizeRange" min="22" max="48" step="1" value="34" />
+                  <label>Cỡ người nói <output id="cornerSizeOut">40% khung</output></label>
+                  <input type="range" id="cornerSizeRange" min="22" max="48" step="1" value="40" />
                 </div>
-                <label class="toggle" style="margin-top:10px"><input type="checkbox" id="bgRemoveChk" checked /> <span>Tách nền người nói<small>Khi xuất, nền quanh người trong khung góc được xoá đi — chỉ còn người nổi trên video mẫu</small></span></label>
+                <label class="toggle" style="margin-top:10px"><input type="checkbox" id="bgRemoveChk" checked /> <span>Tách nền người nói<small>Khi xuất, nền quanh người nói được xoá đi — chỉ còn người nổi trên video mẫu</small></span></label>
+                <div class="ctl" id="bgKeyCtl">
+                  <label style="margin-bottom:8px">Cách tách nền</label>
+                  <div class="seg" id="bgKeySeg">
+                    <button type="button" data-keymode="ai" class="sel">AI tách người</button>
+                    <button type="button" data-keymode="chroma">Khoá màu nền trơn</button>
+                  </div>
+                  <p class="fx-note" id="bgKeyNote">AI tách người: app tự nhận diện người rồi xoá phần nền xung quanh khi xuất — hợp với mọi nền quay, chạy ngay trên máy (tải bộ AI ở lần xuất đầu tiên, cần có mạng). Khung hình nào AI chưa tách kịp thì app tạm vẽ người nguyên khung có viền cho khung đó — không dùng mask cũ nên không bị bóng ma lệch hình. Cách Khoá màu chỉ hợp khi quay trước nền một màu đều.</p>
+                </div>
                 <div class="ctl" id="bgSensCtl">
                   <label>Độ nhạy tách nền <output id="bgSensOut">Vừa</output></label>
                   <input type="range" id="bgSensRange" min="10" max="70" step="1" value="32" />
@@ -1231,7 +1249,7 @@
 
       <section class="card" id="recentCard">
         <h3><span class="n">4</span> Video gần đây</h3>
-        <p class="hint">Video quay xong (và bản đã edit khi chị xuất) được <b>tự lưu ngay trên máy này</b> — giữ <b>tối đa 5 video mới nhất</b>, video cũ hơn sẽ tự được thay bằng video mới. Thoát app rồi mở lại link vẫn còn ở đây để xem lại và tải về. Video chỉ nằm trên thiết bị của chị, không gửi lên máy chủ nào; đổi máy hoặc xoá dữ liệu trình duyệt thì danh sách này sẽ mất.</p>
+        <p class="hint">Video quay xong (và bản đã edit khi chị xuất) được <b>tự lưu ngay trên máy này</b> — giữ <b>tối đa 5 video mới nhất</b>, video cũ hơn sẽ tự được thay bằng video mới. Thoát app rồi mở lại link vẫn còn ở đây để xem lại và tải về. Bấm <b>Edit</b> ở một video để đưa video đó lên phần Edit ở mục 3: ghép video mẫu 2 kiểu, thêm phụ đề, thêm hiệu ứng — xuất ra bản mới, <b>video gốc vẫn giữ nguyên</b> ở đây. Video chỉ nằm trên thiết bị của chị, không gửi lên máy chủ nào; đổi máy hoặc xoá dữ liệu trình duyệt thì danh sách này sẽ mất.</p>
         <p class="recent-meta" id="recentMeta"></p>
         <div class="recent-empty" id="recentEmpty">Chưa có video nào được lưu. Quay xong một video là nó tự hiện ở đây.</div>
         <div id="recentList"></div>
@@ -1296,7 +1314,8 @@
           <li><b>Màu / zoom:</b> chọn mẫu màu có sẵn, thêm zoom vào/ra chậm cho sinh động.</li>
           <li><b>Bật/tắt từng phần:</b> mỗi phần edit — <b>Cắt video, Phụ đề, Mẫu màu, Zoom, Làm đẹp</b> — có công tắc gạt riêng kèm chữ “Đang bật / Đang tắt”. Tắt phần nào thì bản xuất bỏ qua đúng phần đó. Riêng phần <b>Cắt</b> mặc định đang tắt: bật lên mới hiện thanh cắt đầu/cuối.</li>
           <li><b>Cắt đầu/cuối:</b> kéo thanh cắt bỏ đoạn thừa lúc mới bấm quay.</li>
-          <li><b>Ghép video mẫu — 2 kiểu bố cục:</b> bật phần <b>Ghép video mẫu · Tách nền / Chia đôi</b> trong Edit, tải lên một video mẫu, rồi bấm chọn kiểu: <b>Kiểu 1</b> — video mẫu hiện lớn, người nói được tách nền và thu về một góc (chọn góc, khung tròn/vuông và cỡ tuỳ ý); <b>Kiểu 2</b> — chia đôi màn hình, phía trên là video mẫu để chia sẻ (chọn 16:9, hình vuông 1:1 hoặc chia đôi 50/50), phía dưới là màn hình mình nói. Chọn xong bấm <b>Xuất video đã edit</b> như thường.</li>
+          <li><b>Edit video đã lưu:</b> ở mục <b>Video gần đây</b>, bấm nút <b>Edit</b> ở bất kỳ video nào để đưa video đó lên phần Edit ở mục 3 — ghép video mẫu, phụ đề, hiệu ứng đầy đủ như video vừa quay; xuất ra bản mới, video gốc vẫn giữ nguyên.</li>
+          <li><b>Ghép video mẫu — 2 kiểu bố cục:</b> bật phần <b>Ghép video mẫu · Tách nền / Chia đôi</b> trong Edit, tải lên một video mẫu, rồi bấm chọn kiểu: <b>Kiểu 1</b> — video mẫu hiện lớn, người nói được tách nền (AI tách người, hoặc khoá màu nếu quay nền trơn) và thu nhỏ đặt ở phía dưới (chọn trái / giữa / phải, khung tròn/vuông và cỡ tuỳ ý); <b>Kiểu 2</b> — chia đôi màn hình, phía trên là video mẫu để chia sẻ (chọn 16:9, hình vuông 1:1 hoặc chia đôi 50/50), phía dưới là màn hình mình nói. Chọn xong bấm <b>Xuất video đã edit</b> như thường.</li>
           <li>Chỉnh xong bấm <b>Xuất video đã edit</b> rồi tải bản đã edit về. Bản gốc vẫn tải riêng được như thường.</li>
         </ul>
       </section>
@@ -1404,6 +1423,7 @@
   var recorder=null, chunks=[], recStart=0, recTimer=null, lastBlobUrl=null, lastBlob=null, lastExt="webm", recActx=null;
   var lastEditedBlob=null, lastEditedExt="webm";
   var lastRecentId=null, lastEditedRecentId=null;   // id bản đã lưu trong Video gần đây của video đang hiện ở thẻ kết quả — để nút Xoá xoá đúng bản đó
+  var resultFromRecent=false;   // thẻ kết quả đang mở từ nút Edit của Video gần đây: nút Xoá chỉ đóng phần edit, KHÔNG xoá bản gốc đã lưu (lastRecentId giữ null)
   var playing=false, offset=0, lastTs=null, rafId=null;
   var speedMult=1;
 
@@ -3091,6 +3111,9 @@
     if(blob && blob.size>0) setDlDiag("dlDiagRaw", diagText("downloadLink", blob)+" · file vừa quay xong, nút đã nạp sẵn — bấm Tải là đi thẳng");
     $("resultMeta").textContent="Thời lượng: "+fmt2((Date.now()-recStart)/1000)+" · Dung lượng: "+(blob.size/1048576).toFixed(1)+" MB · Định dạng: "+ext.toUpperCase()+" · Khung hình: "+lastRecRatio.label+" ("+lastRecRatio.w+"×"+lastRecRatio.h+")";
     lastEditedBlob=null; lastEditedRecentId=null;
+    resultFromRecent=false;
+    $("resultTitle").innerHTML="<span class=\"n\">3</span> Video vừa quay xong";
+    $("deleteResultHint").textContent="Bấm Xoá là video này bị xoá hẳn — kể cả bản đã lưu trong mục Video gần đây — để chị quay lại từ đầu.";
     if(blob.size>0){
       lastRecentId = saveRecentVideo(blob, { ratioLabel:lastRecRatio.label, width:lastRecRatio.w, height:lastRecRatio.h, kind:"goc", ext:ext }) || null;
     } else {
@@ -3292,7 +3315,14 @@
     setTimeout(purge, 900);
     window.scrollTo({top:0, behavior:"smooth"});
     var st=$("stage"); if(st && st.scrollIntoView) st.scrollIntoView({behavior:"smooth", block:"center"});
-    toast("Đã xoá video vừa quay — chị bấm nút đỏ để quay lại nhé.");
+    if(resultFromRecent){
+      resultFromRecent=false;
+      $("resultTitle").innerHTML="<span class=\"n\">3</span> Video vừa quay xong";
+      $("deleteResultHint").textContent="Bấm Xoá là video này bị xoá hẳn — kể cả bản đã lưu trong mục Video gần đây — để chị quay lại từ đầu.";
+      toast("Đã đóng phần edit — video gốc vẫn còn nguyên trong mục Video gần đây nhé.");
+    } else {
+      toast("Đã xoá video vừa quay — chị bấm nút đỏ để quay lại nhé.");
+    }
   }
   document.querySelectorAll(".js-delete-result").forEach(function(b){
     b.addEventListener("click", deleteCurrentResultVideo);
@@ -3496,7 +3526,7 @@
      thước (layoutSplitTopH + thông số corner) nên thấy sao xuất vậy.
      Tiếng bản xuất luôn là tiếng người nói; video mẫu tắt tiếng.
      ===================================================================== */
-  var layoutState={ mode:"corner", corner:"br", shape:"circle", split:"s169", swap:false };
+  var layoutState={ mode:"corner", corner:"bc", shape:"circle", split:"s169", swap:false, keyMode:"ai" };
   var layoutSampleBlob=null, layoutSampleUrl=null;
   function layoutActive(){
     return $("layoutEnable").checked && !!layoutSampleBlob;
@@ -3537,7 +3567,7 @@
       el.style.inset=""; el.style.zIndex="";
       el.style.top=""; el.style.bottom=""; el.style.left=""; el.style.right="";
       el.style.width=""; el.style.height=""; el.style.borderRadius=""; el.style.border="";
-      el.style.boxShadow="";
+      el.style.boxShadow=""; el.style.transform="";
     });
     tagS.style.top=""; tagS.style.bottom=""; tagS.style.left=""; tagS.style.right="";
     tagP.style.top=""; tagP.style.bottom=""; tagP.style.left=""; tagP.style.right="";
@@ -3556,12 +3586,13 @@
       if(layoutState.corner==="tl"){ pv.style.top=m; pv.style.left=m; }
       else if(layoutState.corner==="tr"){ pv.style.top=m; pv.style.right=m; }
       else if(layoutState.corner==="bl"){ pv.style.bottom=m; pv.style.left=m; }
+      else if(layoutState.corner==="bc"){ pv.style.bottom=m; pv.style.left="50%"; pv.style.transform="translateX(-50%)"; }
       else { pv.style.bottom=m; pv.style.right=m; }
       tagS.style.top="8px"; tagS.style.left="8px";
       tagP.hidden=true;
       note.textContent = $("bgRemoveChk").checked
-        ? "Kiểu 1: video mẫu là nền chính. Khi xuất, nền quanh người nói trong khung góc sẽ được tách bỏ — xem trước đang hiện khung cắt để chị canh góc và cỡ người."
-        : "Kiểu 1: video mẫu là nền chính, người nói nằm trong khung ở góc đã chọn — bấm Xuất là ra đúng bố cục này.";
+        ? "Kiểu 1: video mẫu là nền chính. Khi xuất, nền quanh người nói sẽ được tách bỏ ("+(layoutState.keyMode==="ai" ? "AI tách người" : "khoá màu nền trơn")+") — xem trước đang hiện khung cắt để chị canh vị trí và cỡ người, phần nền được xoá thật ở bản xuất."
+        : "Kiểu 1: video mẫu là nền chính, người nói nằm trong khung ở vị trí đã chọn — bấm Xuất là ra đúng bố cục này.";
     } else {
       var pct=layoutSplitTopH(W,H)/H*100;
       var topPct = layoutState.swap ? (100-pct) : pct;
@@ -3588,8 +3619,17 @@
   function syncBgSensLabel(){
     var v=parseInt($("bgSensRange").value,10)||32;
     $("bgSensOut").textContent = v<22 ? "Ít (giữ viền chắc)" : v>48 ? "Mạnh (xoá nền nhiều)" : "Vừa";
-    $("bgSensCtl").style.display = $("bgRemoveChk").checked ? "" : "none";
+    var rm=$("bgRemoveChk").checked;
+    // Thanh độ nhạy chỉ còn ý nghĩa với cách Khoá màu; cách AI tự tách.
+    $("bgSensCtl").style.display = (rm && layoutState.keyMode==="chroma") ? "" : "none";
+    $("bgKeyCtl").style.display = rm ? "" : "none";
   }
+  $("bgKeySeg").addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    this.querySelectorAll("button").forEach(function(s){ s.classList.remove("sel"); });
+    b.classList.add("sel"); layoutState.keyMode=b.dataset.keymode;
+    syncBgSensLabel(); updateLayoutPreview();
+  });
   $("sampleFileInput").addEventListener("change", function(){
     var f=this.files && this.files[0];
     this.value="";
@@ -3647,10 +3687,97 @@
   $("bgSensRange").addEventListener("input", syncBgSensLabel);
   $("splitSwapChk").addEventListener("change", function(){ layoutState.swap=this.checked; updateLayoutPreview(); });
   wireFeat("layoutEnable","featLayout", updateLayoutPreview);
+  wireFeat("fadeEnable","featFade");
   syncBgSensLabel();
+
+  /* =====================================================================
+     TÁCH NGƯỜI BẰNG AI KHI XUẤT — KIỂU 1 (mới):
+     Instance MediaPipe Selfie Segmentation RIÊNG cho khâu xuất, không
+     dùng chung engine lúc quay để hai đường không tranh nhau mặt nạ.
+     Cùng kỷ luật với đường quay (bản sửa 03/12):
+     (a) mask tính từ CHÍNH khung hình sẽ được vẽ — nguồn video được
+         cover-fit vào canvas nhỏ có đúng tỉ lệ khung người nói, nên mask
+         và điểm ảnh dùng chung một transform duy nhất, khớp theo cấu
+         trúc ở mọi vị trí/cỡ người;
+     (b) mask có hạn dùng EXP_SEG_FRESH_MS — quá hạn / chưa có / lỗi thì
+         khung hình đó vẽ người NGUYÊN KHUNG CÓ VIỀN (như khi tắt tách
+         nền), tuyệt đối không ghép mask cũ -> không bóng ma lệch hình.
+     Bộ AI chỉ nạp lười từ CDN ở lần xuất đầu tiên chọn cách AI; lỗi tải
+     hoặc lỗi chạy liên tục thì lần xuất đó tự lùi về người nguyên khung.
+     ===================================================================== */
+  var EXP_SEG_FRESH_MS=150;
+  var expSeg={ engine:null, loading:false, failed:false, busy:false, lastSend:0, lastOk:0, hasMask:false, err:0 };
+  expSeg.small=document.createElement("canvas"); expSeg.sctx=expSeg.small.getContext("2d");
+  expSeg.mask=document.createElement("canvas"); expSeg.mctx=expSeg.mask.getContext("2d");
+  function expSegEnsure(){
+    if(expSeg.engine || expSeg.loading || expSeg.failed) return;
+    expSeg.loading=true;
+    function fail(){ expSeg.loading=false; expSeg.failed=true; }
+    function create(){
+      try{
+        var inst=new window.SelfieSegmentation({ locateFile:function(f){ return SEG_CDN+f; } });
+        inst.setOptions({ modelSelection:1 });
+        inst.onResults(expSegOnResults);
+        expSeg.engine=inst; expSeg.loading=false;
+      }catch(e){ fail(); }
+    }
+    if(window.SelfieSegmentation){ create(); return; }
+    var s=document.createElement("script");
+    s.src=SEG_CDN+"selfie_segmentation.js";
+    s.onload=function(){ if(window.SelfieSegmentation) create(); else fail(); };
+    s.onerror=fail;
+    document.head.appendChild(s);
+  }
+  function expSegOnResults(res){
+    expSeg.busy=false;
+    try{
+      if(res && res.segmentationMask){
+        var mw=expSeg.small.width, mh=expSeg.small.height;
+        if(!mw || !mh) return;
+        if(expSeg.mask.width!==mw || expSeg.mask.height!==mh){ expSeg.mask.width=mw; expSeg.mask.height=mh; }
+        expSeg.mctx.save();
+        expSeg.mctx.clearRect(0,0,mw,mh);
+        try{ expSeg.mctx.filter="blur(1px)"; }catch(e){}   // feather nhẹ — KHÔNG erode/co mask, tránh lẹm tóc/mặt/tay
+        expSeg.mctx.drawImage(res.segmentationMask, 0, 0, mw, mh);
+        try{ expSeg.mctx.filter="none"; }catch(e){}
+        expSeg.mctx.restore();
+        expSeg.lastOk=performance.now();   // đóng dấu: mask chỉ được ghép khi còn tươi
+        expSeg.hasMask=true;
+      }
+    }catch(e){ /* một mask lỗi thì bỏ qua — khung đó lùi về người nguyên khung nhờ hạn dùng mask */ }
+  }
+  function expSegError(){
+    expSeg.err++;
+    if(expSeg.err>=5) expSeg.failed=true;   // lỗi liên tục: phần còn lại của lần xuất này vẽ người nguyên khung
+  }
+  // Bơm khung nguồn hiện tại cho bộ AI: nguồn được cover-fit vào canvas
+  // nhỏ có ĐÚNG tỉ lệ khung người nói (rộng tối đa 480px) — cùng phép
+  // biến đổi với lúc vẽ thật người vào khung đó trên canvas xuất.
+  function expSegPump(v, vw, vh, pw, ph){
+    if(expSeg.failed) return;
+    if(!expSeg.engine){ expSegEnsure(); return; }
+    var now=performance.now();
+    if(expSeg.busy){
+      if(now-expSeg.lastSend>600) expSeg.busy=false; else return;   // watchdog: inference treo quá 600ms thì thả khoá
+    }
+    if(now-expSeg.lastSend<80) return;   // tối đa ~12 lượt/giây như đường quay
+    if(!pw || !ph || !vw || !vh) return;
+    var sw=Math.min(480, pw), sh=Math.max(2, Math.round(sw*ph/pw));
+    if(expSeg.small.width!==sw || expSeg.small.height!==sh){ expSeg.small.width=sw; expSeg.small.height=sh; }
+    drawCover(expSeg.sctx, v, vw, vh, 0, 0, sw, sh);
+    expSeg.busy=true; expSeg.lastSend=now;
+    var p;
+    try{ p=expSeg.engine.send({ image:expSeg.small }); }
+    catch(e){ expSeg.busy=false; expSegError(); return; }
+    if(p && p.catch) p.catch(function(){ expSeg.busy=false; expSegError(); });
+  }
+  function expSegFresh(){
+    return expSeg.hasMask && !expSeg.failed && expSeg.lastOk>0 && (performance.now()-expSeg.lastOk)<=EXP_SEG_FRESH_MS;
+  }
 
   $("exportBtn").addEventListener("click", function(){
     if(!lastBlobUrl){ toast("Chưa có video để xuất"); return; }
+    buildCapChunks();   // phụ đề luôn lấy theo nội dung ô kịch bản HIỆN TẠI (kể cả kịch bản vừa dán cho một video đã lưu)
     var btn=this; btn.disabled=true; btn.textContent="Đang xuất video…";
     var status=$("exportStatus"); status.hidden=false; status.textContent="Đang xử lý — giữ nguyên màn hình này tới khi xong nhé chị.";
     $("exportBar").classList.add("show"); $("exportFill").style.width="0%";
@@ -3668,12 +3795,14 @@
       toast("Chị đã bật Ghép video mẫu nhưng chưa tải video mẫu — bản xuất lần này chưa ghép, chị tải video mẫu rồi xuất lại nhé.");
     }
     var layMode=layoutState.mode, layCorner=layoutState.corner, layShape=layoutState.shape,
-        laySwap=layoutState.swap, laySize=parseInt($("cornerSizeRange").value,10)||34,
-        layBgRemove=$("bgRemoveChk").checked, laySens=parseInt($("bgSensRange").value,10)||32;
+        laySwap=layoutState.swap, laySize=parseInt($("cornerSizeRange").value,10)||40,
+        layBgRemove=$("bgRemoveChk").checked, laySens=parseInt($("bgSensRange").value,10)||32,
+        layKeyMode=layoutState.keyMode;
     var sv=null;
     if(useLayout){
       sv=document.createElement("video");
       sv.src=layoutSampleUrl; sv.muted=true; sv.loop=true; sv.playsInline=true; sv.crossOrigin="anonymous";
+      if(layBgRemove && layKeyMode==="ai") expSegEnsure();   // nạp bộ AI tách người sớm để kịp có mask khi bắt đầu xuất
     }
     var pipCanvas=document.createElement("canvas"), pipCtx=pipCanvas.getContext("2d",{willReadFrequently:true});
     var range=clipRange();
@@ -3767,9 +3896,55 @@
           var pw=Math.round(W*laySize/100);
           var ph= layShape==="rect" ? Math.round(pw*4/3) : pw;
           var mg=Math.round(W*0.035);
-          var px= (layCorner==="tl"||layCorner==="bl") ? mg : W-pw-mg;
+          var px= layCorner==="bc" ? Math.round((W-pw)/2) : (layCorner==="tl"||layCorner==="bl") ? mg : W-pw-mg;
           var py= (layCorner==="tl"||layCorner==="tr") ? mg : H-ph-mg;
-          if(layBgRemove){
+          function drawFramedPerson(){
+            /* Người nguyên khung có viền (dùng khi tắt tách nền, và là
+               đường lùi của cách AI cho những khung mask chưa kịp tươi) */
+            ctx.save();
+            ctx.shadowColor="rgba(0,0,0,.45)"; ctx.shadowBlur=Math.round(W*0.02); ctx.shadowOffsetY=Math.round(W*0.006);
+            ctx.beginPath();
+            if(layShape==="circle"){ ctx.ellipse(px+pw/2, py+ph/2, pw/2, ph/2, 0, 0, Math.PI*2); }
+            else if(layShape==="rounded" && ctx.roundRect){ ctx.roundRect(px, py, pw, ph, Math.round(pw*0.09)); }
+            else { ctx.rect(px, py, pw, ph); }
+            ctx.fillStyle="#111"; ctx.fill();
+            ctx.shadowColor="transparent";
+            ctx.clip();
+            try{ ctx.filter=combinedFilter(); }catch(e){}
+            drawCover(ctx, v, vw, vh, px, py, pw, ph);
+            ctx.restore();
+            ctx.save();
+            ctx.beginPath();
+            if(layShape==="circle"){ ctx.ellipse(px+pw/2, py+ph/2, pw/2, ph/2, 0, 0, Math.PI*2); }
+            else if(layShape==="rounded" && ctx.roundRect){ ctx.roundRect(px, py, pw, ph, Math.round(pw*0.09)); }
+            else { ctx.rect(px, py, pw, ph); }
+            ctx.lineWidth=Math.max(5, Math.round(W*0.006)); ctx.strokeStyle="#ffffff"; ctx.stroke();
+            ctx.restore();
+          }
+          if(layBgRemove && layKeyMode==="ai"){
+            /* Tách nền bằng AI: bơm khung hiện tại cho bộ AI; mask còn
+               tươi thì cắt người theo mask ngay trong khung người nói
+               (cùng transform với hình vẽ), quá hạn thì khung này vẽ
+               người nguyên khung có viền — không ghép mask cũ. */
+            expSegPump(v, vw, vh, pw, ph);
+            if(expSegFresh()){
+              if(pipCanvas.width!==pw || pipCanvas.height!==ph){ pipCanvas.width=pw; pipCanvas.height=ph; }
+              pipCtx.clearRect(0,0,pw,ph);
+              pipCtx.globalCompositeOperation="source-over";
+              try{ pipCtx.filter=combinedFilter(); }catch(e){}
+              drawCover(pipCtx, v, vw, vh, 0, 0, pw, ph);
+              try{ pipCtx.filter="none"; }catch(e){}
+              pipCtx.globalCompositeOperation="destination-in";
+              pipCtx.drawImage(expSeg.mask, 0, 0, pw, ph);
+              pipCtx.globalCompositeOperation="source-over";
+              ctx.save();
+              ctx.shadowColor="rgba(0,0,0,.45)"; ctx.shadowBlur=Math.round(W*0.02); ctx.shadowOffsetY=Math.round(W*0.006);
+              ctx.drawImage(pipCanvas, px, py);
+              ctx.restore();
+            } else {
+              drawFramedPerson();
+            }
+          } else if(layBgRemove){
             /* Tách nền: vẽ người vào canvas nhỏ, lấy màu nền từ 4 góc,
                làm trong suốt các điểm ảnh gần màu nền (mềm ở viền). */
             if(pipCanvas.width!==pw || pipCanvas.height!==ph){ pipCanvas.width=pw; pipCanvas.height=ph; }
@@ -3801,25 +3976,7 @@
             ctx.drawImage(pipCanvas, px, py);
             ctx.restore();
           } else {
-            ctx.save();
-            ctx.shadowColor="rgba(0,0,0,.45)"; ctx.shadowBlur=Math.round(W*0.02); ctx.shadowOffsetY=Math.round(W*0.006);
-            ctx.beginPath();
-            if(layShape==="circle"){ ctx.ellipse(px+pw/2, py+ph/2, pw/2, ph/2, 0, 0, Math.PI*2); }
-            else if(layShape==="rounded" && ctx.roundRect){ ctx.roundRect(px, py, pw, ph, Math.round(pw*0.09)); }
-            else { ctx.rect(px, py, pw, ph); }
-            ctx.fillStyle="#111"; ctx.fill();
-            ctx.shadowColor="transparent";
-            ctx.clip();
-            try{ ctx.filter=combinedFilter(); }catch(e){}
-            drawCover(ctx, v, vw, vh, px, py, pw, ph);
-            ctx.restore();
-            ctx.save();
-            ctx.beginPath();
-            if(layShape==="circle"){ ctx.ellipse(px+pw/2, py+ph/2, pw/2, ph/2, 0, 0, Math.PI*2); }
-            else if(layShape==="rounded" && ctx.roundRect){ ctx.roundRect(px, py, pw, ph, Math.round(pw*0.09)); }
-            else { ctx.rect(px, py, pw, ph); }
-            ctx.lineWidth=Math.max(5, Math.round(W*0.006)); ctx.strokeStyle="#ffffff"; ctx.stroke();
-            ctx.restore();
+            drawFramedPerson();
           }
         }
       } else {
@@ -3861,6 +4018,13 @@
             });
           }
         }
+      }
+      // Hiệu ứng mở/kết: phủ đen mờ dần ở đầu và cuối bản xuất (fade in/out)
+      if($("fadeEnable").checked){
+        var fDur=0.7, fAlpha=0;
+        if(t<fDur) fAlpha=1-(t/fDur);
+        else if(range.dur-t<fDur) fAlpha=1-Math.max(0,(range.dur-t)/fDur);
+        if(fAlpha>0){ ctx.fillStyle="rgba(0,0,0,"+fAlpha.toFixed(3)+")"; ctx.fillRect(0,0,W,H); }
       }
       raf=requestAnimationFrame(draw);
     }
@@ -3999,6 +4163,63 @@
     var p = v.play(); if(p && p.catch) p.catch(function(){});
     $("recentPlayerWrap").scrollIntoView({ behavior:"smooth", block:"nearest" });
   }
+  /* Đưa một video ĐÃ LƯU lên thẻ kết quả để Edit như video vừa quay:
+     nạp đúng trạng thái mà onRecStop vẫn nạp (lastBlob / lastBlobUrl /
+     resultVideo / layoutPersonVideo / nút tải gốc / resetEdit) nên mọi
+     khối Edit — cắt, phụ đề, mẫu màu, zoom, làm đẹp, ghép video mẫu 2
+     kiểu, hiệu ứng mở/kết — chạy trên video này y như video vừa quay.
+     Khác biệt duy nhất: lastRecentId giữ NULL và resultFromRecent=true,
+     để nút Xoá ở thẻ kết quả chỉ đóng phần edit chứ KHÔNG xoá bản gốc
+     đã lưu; bản xuất xong vẫn tự lưu thành một mục MỚI (kind "edit")
+     trong Video gần đây như thường, bản gốc không bị ghi đè. */
+  function editRecent(rec){
+    if(!rec.blob){ toast("Video này chưa sẵn sàng để edit — chị thử lại giúp nhé"); return; }
+    closeRecentPlayer();
+    if(lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+    lastBlob=rec.blob; lastExt=rec.ext||"webm";
+    lastBlobUrl=URL.createObjectURL(rec.blob);
+    lastRecentId=null; lastEditedRecentId=null; lastEditedBlob=null;
+    resultFromRecent=true;
+    if(rec.width && rec.height){
+      lastRecRatio={ w:rec.width, h:rec.height, label:rec.ratioLabel || (rec.width>=rec.height ? "16:9" : "9:16") };
+    }
+    var rv=$("resultVideo");
+    rv.src=lastBlobUrl;
+    if(!(rec.width && rec.height)){
+      // Bản lưu thiếu kích thước: suy từ chính video khi nạp xong
+      // metadata để canvas xuất đúng khung của video này.
+      var fixRatio=function(){
+        rv.removeEventListener("loadedmetadata", fixRatio);
+        if(resultFromRecent && rv.videoWidth && rv.videoHeight){
+          lastRecRatio={ w:rv.videoWidth, h:rv.videoHeight, label:(rv.videoWidth>=rv.videoHeight ? "16:9" : "9:16") };
+        }
+      };
+      rv.addEventListener("loadedmetadata", fixRatio);
+    }
+    var lpv=$("layoutPersonVideo");
+    if(lpv){ lpv.src=lastBlobUrl; var lp=lpv.play(); if(lp && lp.catch) lp.catch(function(){}); }
+    var dl=$("downloadLink");
+    dl.href=lastBlobUrl; dl.download="video-nhac-chu."+lastExt;
+    dl._armedBlob=rec.blob; dl._armedUrl=lastBlobUrl;
+    dl.textContent="⬇ Tải video gốc về điện thoại ngay (."+lastExt+")";
+    armSaveHelpers("dlAltRaw", "openRawTab", "shareRawBtn", "raw", rec.blob, "video-nhac-chu."+lastExt);
+    setDlDiag("dlDiagRaw", diagText("downloadLink", rec.blob)+" · video đã lưu được đưa lên để Edit, nút tải gốc đã nạp sẵn");
+    var bits=[];
+    if(rec.createdAt) bits.push("Quay lúc "+fmtWhen(rec.createdAt));
+    bits.push("Dung lượng: "+(rec.blob.size/1048576).toFixed(1)+" MB");
+    bits.push("Định dạng: "+lastExt.toUpperCase());
+    if(rec.width && rec.height) bits.push("Khung hình: "+(rec.ratioLabel||"")+" ("+rec.width+"×"+rec.height+")");
+    $("resultMeta").textContent="Đang edit video đã lưu · "+bits.join(" · ");
+    $("resultTitle").innerHTML="<span class=\"n\">3</span> Edit video đã lưu";
+    $("deleteResultHint").textContent="Video này đang được đưa lên để Edit từ mục Video gần đây: bấm Xoá ở đây chỉ đóng phần edit, KHÔNG xoá video gốc đã lưu.";
+    resetEdit();
+    var et=$("editToggle");
+    if(et && !et.checked){ et.checked=true; et.dispatchEvent(new Event("change")); }
+    if(typeof updateLayoutPreview==="function") updateLayoutPreview();
+    $("resultCard").classList.add("show");
+    $("resultCard").scrollIntoView({behavior:"smooth", block:"start"});
+    toast("Đã đưa video lên phần Edit — ghép video mẫu, phụ đề, hiệu ứng xong thì bấm Xuất video đã edit. Video gốc vẫn giữ nguyên nhé.");
+  }
   function deleteRecent(rec, btn){
     btn.disabled = true;
     idbTx("readwrite", function(store){ store.delete(rec.id); })
@@ -4045,6 +4266,9 @@
         var bView = document.createElement("button");
         bView.type = "button"; bView.className = "mini-btn"; bView.textContent = "▶ Xem";
         bView.addEventListener("click", function(){ playRecent(rec); });
+        var bEdit = document.createElement("button");
+        bEdit.type = "button"; bEdit.className = "mini-btn"; bEdit.textContent = "✂ Edit";
+        bEdit.addEventListener("click", function(){ editRecent(rec); });
         // Nút tải là thẻ <a> THẬT, nạp sẵn URL blob của đúng video này ngay
         // khi vẽ danh sách — cú bấm của người dùng đi thẳng bằng cơ chế tải
         // gốc của trình duyệt, không bấm giả lên thẻ tạm (đường bấm giả là
@@ -4075,7 +4299,7 @@
         var bDel = document.createElement("button");
         bDel.type = "button"; bDel.className = "mini-btn"; bDel.textContent = "Xoá";
         bDel.addEventListener("click", function(){ deleteRecent(rec, bDel); });
-        actions.appendChild(bView); actions.appendChild(bDl); actions.appendChild(bDel);
+        actions.appendChild(bView); actions.appendChild(bEdit); actions.appendChild(bDl); actions.appendChild(bDel);
         item.appendChild(info); item.appendChild(actions);
         list.appendChild(item);
       });
