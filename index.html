@@ -637,6 +637,8 @@
     font-size:13.5px;font-weight:700;color:var(--muted);padding-top:4px;
   }
   .user-greet b{color:var(--accent)}
+  .user-greet{cursor:pointer}
+  .user-greet:hover{text-decoration:underline}
   @media (max-width:560px){ .user-greet{font-size:12.5px;max-width:36vw} }
 
   /* ---------- one-time login gate (name + email, no password) ---------- */
@@ -694,7 +696,7 @@
       <h1><span class="gold">Hannah</span>Edit <span class="gold">V2</span></h1>
       <p class="slogan">Quay dễ – Edit đẹp – Sáng tạo mỗi ngày</p>
     </div>
-    <span class="user-greet" id="userGreeting" hidden></span>
+    <span class="user-greet" id="userGreeting" title="Tài khoản của bạn" hidden></span>
   </header>
 
   <nav class="tabbar" aria-label="Chuyển trang">
@@ -731,17 +733,6 @@
       <p id="installLead">Cài một lần là có <b>biểu tượng HannahEdit ngay ngoài màn hình chính</b>: chạm vào là mở thẳng app, không cần tìm lại link, không cần mở qua Zalo hay trình duyệt nữa.</p>
       <ol class="inst-steps" id="installSteps"></ol>
       <button class="ghost-btn inst-close" id="installCloseBtn" type="button">Thu gọn</button>
-    </div>
-  </section>
-
-  <section class="card" id="profileCard" style="margin-top:10px">
-    <div class="ctl" style="margin:0">
-      <label for="displayNameInput">Tên hiển thị của bạn</label>
-      <div style="display:flex;gap:8px;align-items:stretch">
-        <input id="displayNameInput" type="text" autocomplete="name" placeholder="Ví dụ: Nguyễn Thị Hoa" style="flex:1;min-width:0;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:15px" />
-        <button class="btn-primary" id="saveNameBtn" type="button">Lưu tên</button>
-      </div>
-      <p class="hint" style="margin:6px 0 0">Tên này hiện ở lời chào đầu trang và đi kèm thông tin đăng ký của bạn. Đổi lúc nào cũng được — bấm Lưu tên là app dùng tên mới ngay.</p>
     </div>
   </section>
 
@@ -1375,6 +1366,26 @@
   </div>
 </div>
 
+<div class="login-overlay" id="accountOverlay" hidden>
+  <div class="login-card" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+    <h2 id="accountTitle">Tài khoản của bạn</h2>
+    <p class="lead" id="accountEmailLine"></p>
+    <div class="ctl" style="margin:0 0 12px">
+      <label for="displayNameInput">Tên hiển thị</label>
+      <div style="display:flex;gap:8px;align-items:stretch">
+        <input id="displayNameInput" type="text" autocomplete="name" placeholder="Ví dụ: Nguyễn Thị Hoa" style="flex:1;min-width:0;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:15px" />
+        <button class="btn-primary" id="saveNameBtn" type="button">Lưu tên</button>
+      </div>
+      <p class="hint" style="margin:6px 0 0">Tên này hiện ở lời chào đầu trang. Đổi lúc nào cũng được — bấm Lưu tên là app dùng tên mới ngay.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn-primary" id="accountLoginBtn" type="button" hidden>Đăng nhập / Đăng ký</button>
+      <button class="ghost-btn" id="logoutBtn" type="button" hidden>Đăng xuất</button>
+      <button class="ghost-btn" id="accountCloseBtn" type="button">Đóng</button>
+    </div>
+    <p class="invite-note">Thông tin tài khoản chỉ lưu trên máy này. Đăng xuất sẽ xoá tên + email khỏi máy này — video đã quay vẫn còn nguyên.</p>
+  </div>
+</div>
 <div class="login-overlay" id="loginOverlay" hidden>
   <div class="login-card" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
     <h2 id="loginTitle">Video đã tải — mời bạn để lại thông tin (tuỳ chọn)</h2>
@@ -1518,8 +1529,10 @@
     if(u && u.name){
       el.innerHTML="Xin chào, <b></b>";
       el.querySelector("b").textContent=u.name;
-      el.hidden=false;
-    } else el.hidden=true;
+    } else {
+      el.textContent="Đăng nhập";
+    }
+    el.hidden=false;
   }
   /* ----- TÊN HIỂN THỊ: người dùng tự sửa bất cứ lúc nào -----
      Dùng CHUNG hồ sơ đã lưu (user_profile-v2): tên gõ ở biểu mẫu
@@ -1530,6 +1543,13 @@
     var el=$("displayNameInput"); if(!el) return;
     var u=getProfile();
     el.value = (u && u.name) ? u.name : "";
+    var em=$("accountEmailLine");
+    if(em){
+      if(u && u.email){ em.innerHTML="Email đã đăng ký: <b></b>"; em.querySelector("b").textContent=u.email; }
+      else em.textContent="Bạn chưa đăng nhập trên máy này. Đăng nhập bằng họ tên + email (không cần mật khẩu) để app nhớ bạn.";
+    }
+    var lo=$("logoutBtn"); if(lo) lo.hidden = !u;
+    var li=$("accountLoginBtn"); if(li) li.hidden = !!u;
   }
   function saveDisplayName(){
     var el=$("displayNameInput"); if(!el) return;
@@ -1548,6 +1568,30 @@
   if(saveNameBtn) saveNameBtn.addEventListener("click", saveDisplayName);
   var displayNameInput=$("displayNameInput");
   if(displayNameInput) displayNameInput.addEventListener("keydown", function(e){ if(e.key==="Enter") saveDisplayName(); });
+  /* ----- TÀI KHOẢN: bấm vào tên / chữ Đăng nhập ở đầu trang ----- */
+  function openAccountModal(){
+    syncDisplayNameField();
+    $("accountOverlay").hidden=false;
+  }
+  function closeAccountModal(){ $("accountOverlay").hidden=true; }
+  function doLogout(){
+    try{ localStorage.removeItem(LS_USER_KEY); }catch(e){}
+    sessionUser=null;
+    updateGreeting();
+    syncDisplayNameField();
+    closeAccountModal();
+    toast("Đã đăng xuất — đã xoá thông tin khỏi máy này");
+  }
+  var userGreetingEl=$("userGreeting");
+  if(userGreetingEl) userGreetingEl.addEventListener("click", openAccountModal);
+  var accountCloseBtn=$("accountCloseBtn");
+  if(accountCloseBtn) accountCloseBtn.addEventListener("click", closeAccountModal);
+  var accountOverlayEl=$("accountOverlay");
+  if(accountOverlayEl) accountOverlayEl.addEventListener("click", function(e){ if(e.target===this) closeAccountModal(); });
+  var logoutBtnEl=$("logoutBtn");
+  if(logoutBtnEl) logoutBtnEl.addEventListener("click", doLogout);
+  var accountLoginBtnEl=$("accountLoginBtn");
+  if(accountLoginBtnEl) accountLoginBtnEl.addEventListener("click", function(){ closeAccountModal(); showLoginModal(); });
   function showLoginModal(){
     // Lời mời TUỲ CHỌN — chỉ gọi SAU khi cú tải trực tiếp đã đi qua, không
     // bao giờ gọi để chặn quay / tải.
