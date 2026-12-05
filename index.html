@@ -734,6 +734,17 @@
     </div>
   </section>
 
+  <section class="card" id="profileCard" style="margin-top:10px">
+    <div class="ctl" style="margin:0">
+      <label for="displayNameInput">Tên hiển thị của bạn</label>
+      <div style="display:flex;gap:8px;align-items:stretch">
+        <input id="displayNameInput" type="text" autocomplete="name" placeholder="Ví dụ: Nguyễn Thị Hoa" style="flex:1;min-width:0;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:15px" />
+        <button class="btn-primary" id="saveNameBtn" type="button">Lưu tên</button>
+      </div>
+      <p class="hint" style="margin:6px 0 0">Tên này hiện ở lời chào đầu trang và đi kèm thông tin đăng ký của bạn. Đổi lúc nào cũng được — bấm Lưu tên là app dùng tên mới ngay.</p>
+    </div>
+  </section>
+
   <div class="layout" style="margin-top:6px">
     <!-- ===== STAGE ===== -->
     <div class="stage-col">
@@ -1497,14 +1508,46 @@
       postLead(lead).then(function(sent){ if(!sent) queueLead(lead); });
     });
   }
+  function getProfile(){
+    if(sessionUser && (sessionUser.name || sessionUser.email)) return sessionUser;
+    try{ var u=JSON.parse(lsGet(LS_USER_KEY)||"null"); if(u && (u.name || u.email)) return u; }catch(e){}
+    return null;
+  }
   function updateGreeting(){
-    var u=getUser(), el=$("userGreeting");
+    var u=getProfile(), el=$("userGreeting");
     if(u && u.name){
       el.innerHTML="Xin chào, <b></b>";
       el.querySelector("b").textContent=u.name;
       el.hidden=false;
     } else el.hidden=true;
   }
+  /* ----- TÊN HIỂN THỊ: người dùng tự sửa bất cứ lúc nào -----
+     Dùng CHUNG hồ sơ đã lưu (user_profile-v2): tên gõ ở biểu mẫu
+     tên+email trước đây sẽ được điền sẵn vào ô này; sửa ở đây thì hồ sơ,
+     lời chào đầu trang và mọi nơi dùng tên đều cập nhật theo, và tên mới
+     còn nguyên sau khi tải lại trang. */
+  function syncDisplayNameField(){
+    var el=$("displayNameInput"); if(!el) return;
+    var u=getProfile();
+    el.value = (u && u.name) ? u.name : "";
+  }
+  function saveDisplayName(){
+    var el=$("displayNameInput"); if(!el) return;
+    var name=el.value.trim().replace(/\s+/g," ");
+    if(name.length<2){ toast("Bạn nhập tên hiển thị (ít nhất 2 ký tự) giúp nhé."); el.focus(); return; }
+    var u=getProfile()||{};
+    u.name=name;
+    if(!u.login_at) u.login_at=new Date().toISOString();
+    sessionUser=u;
+    lsSet(LS_USER_KEY, JSON.stringify(u));
+    el.value=name;
+    updateGreeting();
+    toast("Đã lưu tên mới");
+  }
+  var saveNameBtn=$("saveNameBtn");
+  if(saveNameBtn) saveNameBtn.addEventListener("click", saveDisplayName);
+  var displayNameInput=$("displayNameInput");
+  if(displayNameInput) displayNameInput.addEventListener("keydown", function(e){ if(e.key==="Enter") saveDisplayName(); });
   function showLoginModal(){
     // Lời mời TUỲ CHỌN — chỉ gọi SAU khi cú tải trực tiếp đã đi qua, không
     // bao giờ gọi để chặn quay / tải.
@@ -1712,6 +1755,7 @@
     sendLead(lead);
     hideLoginModal();
     updateGreeting();
+    syncDisplayNameField();
     toast("Cảm ơn bạn! Đã ghi nhận thông tin — video của bạn đã tải ở bước trước rồi.");
   });
   // TẢI TRỰC TIẾP (khôi phục cơ chế bản đầu): nút tải KHÔNG bị cổng biểu mẫu
@@ -4354,6 +4398,7 @@
   /* ---------- init ---------- */
   currentVideoIndex = getVideoCount();
   updateGreeting();
+  syncDisplayNameField();
   flushLeadQueue();
   refreshEnvNotes();
   renderRecentVideos();
