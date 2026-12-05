@@ -688,6 +688,18 @@
 </style>
 </head>
 <body>
+<!-- ===== CỔNG MÃ KHÓA (V2) — khóa cứng: chưa nhập đúng mã là chưa dùng được app ===== -->
+<div id="gateOverlay" style="position:fixed;inset:0;z-index:9999;background:#130a15;display:flex;align-items:center;justify-content:center;padding:18px">
+  <div style="max-width:380px;width:100%;background:#1e1222;border:1px solid #422e4d;border-radius:16px;padding:24px 20px;text-align:center">
+    <img src="assets/icon-h.png" width="54" height="54" alt="" style="border-radius:12px" />
+    <h2 style="margin:12px 0 6px;font-size:20px;color:#f8f2f5">HannahEdit V2</h2>
+    <p style="color:#bfa9c2;font-size:14px;line-height:1.55;margin:0 0 14px">Nhập mã khóa được cấp sau khi đăng ký — mã được gửi qua email.</p>
+    <input id="gateInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="HNE2-XXXXXX" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #422e4d;background:#130a15;color:#f8f2f5;font-size:16px;text-align:center;letter-spacing:.08em;text-transform:uppercase" />
+    <p id="gateError" hidden style="color:#ff6b7a;font-size:13.5px;margin:10px 0 0">Mã khóa chưa đúng — chị kiểm tra lại mã trong email nhé.</p>
+    <button id="gateBtn" type="button" style="width:100%;margin-top:14px;padding:13px;border:none;border-radius:10px;background:#e2ac3c;color:#2a1700;font-size:16px;font-weight:700;cursor:pointer">Mở khóa</button>
+    <p style="color:#8a738f;font-size:12px;margin:12px 0 0">Chưa có mã? Mã khóa được cấp riêng cho từng người sau khi đăng ký mua app.</p>
+  </div>
+</div>
 <div class="app">
 
   <header class="brand">
@@ -1381,6 +1393,7 @@
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn-primary" id="accountLoginBtn" type="button" hidden>Đăng nhập / Đăng ký</button>
       <button class="ghost-btn" id="logoutBtn" type="button" hidden>Đăng xuất</button>
+      <button class="ghost-btn" id="relockBtn" type="button">Khóa lại app (xóa mã đã lưu trên máy này)</button>
       <button class="ghost-btn" id="accountCloseBtn" type="button">Đóng</button>
     </div>
     <p class="invite-note">Thông tin tài khoản chỉ lưu trên máy này. Đăng xuất sẽ xoá tên + email khỏi máy này — video đã quay vẫn còn nguyên.</p>
@@ -3895,10 +3908,12 @@
     var pipCanvas=document.createElement("canvas"), pipCtx=pipCanvas.getContext("2d",{willReadFrequently:true});
     var range=clipRange();
     var actx=null, rec=null, outChunks=[], raf=null, done=false;
+    var pumpTimer=null, lastDrawAt=0, expStarted=false, expDeadline=0;
 
     function finish(ok){
       if(done) return; done=true;
       if(raf) cancelAnimationFrame(raf);
+      if(pumpTimer){ clearInterval(pumpTimer); pumpTimer=null; }
       try{ v.pause(); }catch(e){}
       if(sv){ try{ sv.pause(); }catch(e){} }
       if(actx){ actx.close().catch(function(){}); }
@@ -3946,18 +3961,38 @@
         finish(true);
       };
       v.currentTime=range.start;
-      v.addEventListener("seeked", function onSeek(){
-        v.removeEventListener("seeked", onSeek);
+      function startExport(){
+        if(expStarted || done) return; expStarted=true;
         rec.start(250);
         if(sv){ try{ sv.currentTime=0; var sp=sv.play(); if(sp && sp.catch) sp.catch(function(){}); }catch(e){} }
         v.play().catch(function(){ finish(false); });
+        lastDrawAt=Date.now();
+        expDeadline=Date.now()+Math.max(15000, range.dur*1000+25000);
+        // Máy bơm khung độc lập: nhịp vẽ theo màn hình mà đứng (cửa sổ bị che,
+        // chuyển app, tiết kiệm pin) thì vòng hẹn giờ này tự gọi draw() để bản
+        // xuất chạy tiếp; quá hạn an toàn thì chốt file ở phần đã xử lý xong.
+        pumpTimer=setInterval(function(){
+          if(done) return;
+          if(Date.now()-lastDrawAt>400) draw();
+          if(Date.now()>expDeadline && rec && rec.state!=="inactive"){
+            status.textContent="Xuất lâu hơn dự kiến — app đã chốt file ở phần đã xử lý xong.";
+            try{ rec.stop(); }catch(e){}
+          }
+        },200);
         draw();
+      }
+      v.addEventListener("seeked", function onSeek(){
+        v.removeEventListener("seeked", onSeek);
+        startExport();
       });
+      // Dự phòng: có trình duyệt không bắn sự kiện 'seeked' khi tua về đúng vị trí hiện tại.
+      setTimeout(startExport, 1200);
     });
     v.addEventListener("error", function(){ finish(false); });
 
     function draw(){
       if(done) return;
+      lastDrawAt=Date.now();
       var t=v.currentTime-range.start;
       if(v.ended || v.currentTime>=range.end){ if(rec&&rec.state!=="inactive") rec.stop(); return; }
       $("exportFill").style.width=Math.min(100, t/range.dur*100)+"%";
@@ -4114,6 +4149,7 @@
         else if(range.dur-t<fDur) fAlpha=1-Math.max(0,(range.dur-t)/fDur);
         if(fAlpha>0){ ctx.fillStyle="rgba(0,0,0,"+fAlpha.toFixed(3)+")"; ctx.fillRect(0,0,W,H); }
       }
+      if(raf) cancelAnimationFrame(raf);
       raf=requestAnimationFrame(draw);
     }
   });
@@ -4449,6 +4485,117 @@
   shade.style.opacity = shadeRange.value/100;
   renderScript();
   window.addEventListener("resize", function(){ clampOffset(); drawProgress(); });
+})();
+</script>
+<script>
+/* =====================================================================
+   CỔNG MÃ KHÓA — V2 (khóa cứng, kiểm tra OFFLINE ngay trong trang)
+   - Trang chỉ nhúng DANH SÁCH MÃ BĂM SHA-256 của các mã hợp lệ, KHÔNG
+     nhúng mã thật. Mã người dùng nhập được chuẩn hoá (trim + viết hoa)
+     rồi băm và so với danh sách.
+   - Mở khóa thành công: lưu mã băm vào localStorage "unlocked-v2"
+     để lần sau vào thẳng; nút "Khóa lại app" ở cuối trang xóa lưu này.
+   ===================================================================== */
+(function(){
+  "use strict";
+  var LS_GATE_KEY="unlocked-v2";
+  var VALID_CODE_HASHES=["7ac18b9404c42fa2601d613a6878fdb2a8df2b9614707d3cbfeada6deb808c98","456ab07c21d030d5d537eb60ad1dadac7e703e1c46c32d0153994066cd519a72","77ffd3bd15eb46107fca6b61bc32f90d03a9376ebf748447bcad82bb076f4572","3555c796d6da497d87023499e7ee25880a4747819aeb70276795a4f96f537c2a","a57f87744927dd76f751c5a7c30e6199f203ff77bc677b5e859b28eda2dfe090","72eb3562f93d6dca50a0371fd319602160d3b857c9b6caf1a1bdafed5c40941f","e174af8463bff7c6e9305190c7f31b7a82808d9dc471fb38935a03f684dd3d99","275273f96b3d1b02b7f537642f446343d02c9d6bb4d28f27f15db4a8ab0bc730","ab129d500795a2ea3d5c3440c665192fb6799708cd3f4d65c26400bce459a4e1","6504b7b41c3a659e5dc517a37cd03c61bd0b75517f4d94204330a31ebc029f5b","6ff20a214bb2eaa488a0b2e32e478fb4db6fc39bc9bd815450da657a74a8f69a","92dfe1ce9de958dcc2fdb6828b0722051a51e12cf8cbb37d060697a6b13b0ce3","2067583258ca960b26c7fe7c092cb91abb0a2b3dd4df6569cf924d77d162dd66","0e586f037f77a1b02f99b942a44dea9c1a8800d8a6367b792e7ad7e0c4504ab9","cb64c727b8985f4db9b17b4dca22d4a758d267a25c281b5475658016f74464ab","e00e573e1a5fe18b7ae617d2db2b81bd732034c11f3f063c0ab1a6f8a35f933e","210673098e929630a40560c4de827c9c854ccfc3e8d292a7ab2564c817b12bb5","e3ee50460f70c9b7dd5c72e856baad6c731ae1d40c98df1c03b403805cf6ece6","d11a0400f052906f89f9596fb11fd32ee73fb9d9c10e0848b2a33e3cbf25f873","deff2030fff2973e73a10128a5f7f39178120c152990b2583535b8170bc5f4d4","1846544c2ab559e9ea591ea7c88d29a5c6c933f6b6e8a862095c554a78b1db76","5980121e2bbe96a43c0256d041c834d8c3517b5a25055961da8588e05840a420","5f0de72b75bf4e19b2f9b386bf901cf014b775f76244d731d056bf8190242091","da9c9365c0f195399cbb8c8f7f5ffd596b0a1c4bb92d7647f91908763ca0eb80","4c0a64a74776caf0989d44f6df4a1f67418c17c2c4aeb2bdf9b4e9e9a60b9053","504ebb01248b94727f497716265f388c94430db8eec9827267b01919b18d3b53","e354f30ac365c4dcd970861bc946b07e513b998b80f588073c33e7496eed4a76","c76766ddf03101704aa4b6050d8708f90c75e5a95f959a452e020d64c1c0feef","e6b7354ce91cc5ed99f6bac162d78df0787076f77896e05c6ff476676a6f65ef","8e6fc32b50c283f032510496ad7263ffd049b7d3eb4337a15d9e9aa58e9b2239","58d8fc9133bac6b1fc7229599768f92f1d65d00b76ddca40cc2c19b96ff2ab09","c8293d3f6d0a6e68ebb031894d98f3a362725a92217c1a6c6d2529c7cb79fd13","06f62c6d60148c0b8906f6bc81564469cad099c749a21f7c279c5d375e8adaff","6ce930b2e15ff7cff9e84cbcc4d7f53ef2379e62005c766df13458fe737ff244","59b8d742dd9b365ee1081e52374a46bab073b2393e840d39760461ffc39003c5","4f21a70afe7a4aafa6067def03110a24ce19af80de4b3ce6a8ddfbe5cf3d6b1f","90ed91ead93433584f89dafbbd46e915c1f5bd009b061d897e7f1fbafff7949c","d6915965b078e1e168fe8ebf471a4915ee9727779682c6b36b1baf3c45ebf49c","d267d5200d5c456ca9fa131d2c1444f2369860577e50b8e3435d0f8fd4f8d26f","1f18b33a5e489adb2cd29655b2a6b3a060371f826590b3a3231adc1423e1c922","35c25faa4de4d9ec40ae33426de7575fab398fd5a564bbbfef1eac61c17270a3","7a294e85447b23621735e7338eb8dde15b4330af4fd173bf22f9dd06eac48242","71f00cb415b10776eaeb15cdbc0dc8bc96cf39f5d918043a5b1fe464422724e9","56b968c18ce1b7b3ad68b0074b7c5c58aa8ac2ee28b2b2c20cf6110b49f39715","3e6c4ef7a0b845dd9854fa5113904c88c0634758d62630178c7cc35b7a021aff","16cfbfebc19bd2b60e1d844456c104a64c6386cddf3b80d310019e9de6ae187d","fdcedddd3209a4e6528275ad504ccacd71e5f9beab2e69122539429780781f21","94bad2f16f70a111ca9ec1330bfdfa550a06e9a615f73b4d74168a7909c5160e","ee0e61d8d5e347fb11e8f69834ead45c666ad92f8f6d75ebe2fe15b7f11e5326","3f266173b82ca7a724873712db886856f2665f828f908e0b6374cdb913439344"];
+  var HASH_SET={};
+  VALID_CODE_HASHES.forEach(function(h){ HASH_SET[h]=1; });
+  function lsGet(){ try{ return window.localStorage.getItem(LS_GATE_KEY); }catch(e){ return null; } }
+  function lsSet(v){ try{ window.localStorage.setItem(LS_GATE_KEY, v); }catch(e){} }
+  function lsDel(){ try{ window.localStorage.removeItem(LS_GATE_KEY); }catch(e){} }
+  /* SHA-256 thuần JS (dự phòng khi crypto.subtle không có — vd. ngữ cảnh
+     không bảo mật); đường chính vẫn là crypto.subtle của trình duyệt. */
+  function sha256Sync(ascii){
+    function rr(v,a){ return (v>>>a)|(v<<(32-a)); }
+    var mathPow=Math.pow, maxWord=mathPow(2,32), result="";
+    var words=[], asciiBitLength=ascii.length*8;
+    var hash=sha256Sync.h=sha256Sync.h||[], k=sha256Sync.k=sha256Sync.k||[];
+    var primeCounter=k.length, isComposite={};
+    for(var candidate=2; primeCounter<64; candidate++){
+      if(!isComposite[candidate]){
+        for(var i=0;i<313;i+=candidate) isComposite[i]=candidate;
+        hash[primeCounter]=(mathPow(candidate,.5)*maxWord)|0;
+        k[primeCounter++]=(mathPow(candidate,1/3)*maxWord)|0;
+      }
+    }
+    ascii+="\x80";
+    while(ascii.length%64-56) ascii+="\x00";
+    for(var i=0;i<ascii.length;i++){
+      var j=ascii.charCodeAt(i);
+      if(j>>8) return sha256Sync(unescape(encodeURIComponent(ascii)));
+      words[i>>2]|=j<<((3-i)%4)*8;
+    }
+    words[words.length]=((asciiBitLength/maxWord)|0);
+    words[words.length]=(asciiBitLength);
+    for(var j=0;j<words.length;){
+      var w=words.slice(j,j+=16), oldHash=hash;
+      hash=hash.slice(0,8);
+      for(var i=0;i<64;i++){
+        var w15=w[i-15], w2=w[i-2];
+        var a=hash[0], e=hash[4];
+        var temp1=hash[7]
+          +(rr(e,6)^rr(e,11)^rr(e,25))
+          +((e&hash[5])^((~e)&hash[6]))
+          +k[i]
+          +(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+        var temp2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+        hash=[(temp1+temp2)|0].concat(hash);
+        hash[4]=(hash[4]+temp1)|0;
+      }
+      for(var i=0;i<8;i++) hash[i]=(hash[i]+oldHash[i])|0;
+    }
+    for(var i=0;i<8;i++){
+      for(var j=3;j+1;j--){
+        var b=(hash[i]>>(j*8))&255;
+        result+=((b<16)?0:"")+b.toString(16);
+      }
+    }
+    return result;
+  }
+  function sha256hex(str){
+    if(window.crypto && crypto.subtle && window.TextEncoder){
+      var data=new TextEncoder().encode(str);
+      return crypto.subtle.digest("SHA-256", data).then(function(buf){
+        var bytes=new Uint8Array(buf), out="";
+        for(var i=0;i<bytes.length;i++) out+=("0"+bytes[i].toString(16)).slice(-2);
+        return out;
+      }).catch(function(){ return sha256Sync(str); });
+    }
+    return Promise.resolve(sha256Sync(str));
+  }
+  var overlay=document.getElementById("gateOverlay");
+  var input=document.getElementById("gateInput");
+  var btn=document.getElementById("gateBtn");
+  var err=document.getElementById("gateError");
+  function unlock(){
+    if(overlay) overlay.style.display="none";
+  }
+  function tryUnlock(){
+    var code=(input.value||"").trim().toUpperCase();
+    if(!code){ if(err){ err.hidden=false; err.textContent="Chị chưa nhập mã — hãy nhập mã khóa được gửi qua email."; } return; }
+    sha256hex(code).then(function(h){
+      if(HASH_SET[h]){
+        lsSet(h);
+        if(err) err.hidden=true;
+        unlock();
+      } else {
+        if(err){ err.hidden=false; err.textContent="Mã khóa chưa đúng — chị kiểm tra lại mã trong email nhé."; }
+        input.select();
+      }
+    });
+  }
+  if(btn) btn.addEventListener("click", tryUnlock);
+  if(input) input.addEventListener("keydown", function(e){ if(e.key==="Enter") tryUnlock(); });
+  var relock=document.getElementById("relockBtn");
+  if(relock) relock.addEventListener("click", function(){
+    lsDel();
+    location.reload();
+  });
+  // Đã mở khóa trên máy này rồi -> vào thẳng, không hiện cổng nữa.
+  var saved=lsGet();
+  if(saved && HASH_SET[saved]) unlock();
 })();
 </script>
 </body>
