@@ -2102,7 +2102,39 @@
   }
   $("startCamBtn").addEventListener("click", function(){ startCamera(false); });
   $("startCamSilentBtn").addEventListener("click", function(){ startCamera(true); });
+  // Đổi camera GIỮA LÚC ĐANG QUAY: chỉ thay HÌNH, giữ nguyên đường TIẾNG
+  // đang thu (tuyệt đối không dừng track micro) — clip liền một mạch, đang
+  // quay mặt mình thì chĩa sang màn hình máy tính, tiếng nói vẫn liên tục.
+  // Camera sau tự tắt gương nên chữ trên màn hình máy tính đọc xuôi chiều.
+  var camSwitchBusy=false;
+  function switchCamDuringRec(){
+    if(camSwitchBusy || !stream) return;
+    camSwitchBusy=true;
+    var target = facing==="user" ? "environment" : "user";
+    navigator.mediaDevices.getUserMedia({ video:{ facingMode:target, width:{ideal:1920}, height:{ideal:1080} }, audio:false })
+    .then(function(ns){
+      camSwitchBusy=false;
+      var oldVideo=stream.getVideoTracks();
+      var merged=new MediaStream();
+      stream.getAudioTracks().forEach(function(tr){ merged.addTrack(tr); });
+      ns.getVideoTracks().forEach(function(tr){ merged.addTrack(tr); });
+      facing=target;
+      stream=merged;
+      camVideo.srcObject=merged;
+      var p=camVideo.play(); if(p && p.catch) p.catch(function(){});
+      oldVideo.forEach(function(tr){ try{ tr.stop(); }catch(e){} });
+      applyMirror();
+      toast(target==="user"
+        ? "Đã chuyển về CAMERA TRƯỚC — vẫn đang quay, tiếng thu liên tục"
+        : "Đã chuyển sang CAMERA SAU — chĩa vào màn hình máy tính nhé, chữ sẽ xuôi chiều đọc được. Vẫn đang quay, tiếng thu liên tục");
+    }).catch(function(){
+      camSwitchBusy=false;
+      toast("Máy chưa mở được camera còn lại — vẫn giữ camera hiện tại, clip vẫn đang quay bình thường");
+    });
+  }
   $("flipCamBtn").addEventListener("click", function(){
+    // Đang quay thì đi đường đổi-nhanh giữ tiếng; chưa quay thì mở lại như cũ.
+    if(typeof recorder!=="undefined" && recorder && recorder.state==="recording"){ switchCamDuringRec(); return; }
     facing = facing==="user" ? "environment" : "user";
     if(stream) startCamera(); else toast(facing==="user"?"Sẽ dùng camera trước":"Sẽ dùng camera sau");
   });
