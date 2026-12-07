@@ -1255,6 +1255,17 @@
             </div>
           </div>
 
+          <div class="ctl" id="coverCtl" style="margin-top:14px">
+            <label style="margin-bottom:8px">🖼 Ảnh bìa đầu video</label>
+            <p class="fx-note">Chọn một ảnh bìa — khi xuất, ảnh bìa sẽ hiện ở <b>1 giây đầu</b> của video; Facebook, TikTok, YouTube sẽ lấy hình này làm ảnh đại diện cho video. Chưa chọn ảnh bìa thì video xuất ra như bình thường.</p>
+            <button id="coverPickBtn" type="button" style="width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font-weight:700;cursor:pointer">📷 Chọn ảnh bìa</button>
+            <input type="file" id="coverInput" accept="image/*" hidden />
+            <div id="coverPreviewWrap" hidden style="margin-top:10px;text-align:center">
+              <img id="coverPreview" alt="Ảnh bìa đã chọn" style="max-width:180px;max-height:240px;border-radius:10px;border:1px solid var(--line)" />
+              <div><button id="coverRemoveBtn" type="button" style="margin-top:8px;min-height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer">✕ Bỏ ảnh bìa</button></div>
+            </div>
+          </div>
+
           <button class="btn-primary" id="exportBtn" type="button" style="width:100%;margin-top:12px;min-height:48px">Xuất video đã edit</button>
           <div class="export-bar" id="exportBar"><i id="exportFill"></i></div>
           <p class="hint" id="exportStatus" style="margin-top:8px" hidden></p>
@@ -3841,6 +3852,24 @@
      Tiếng bản xuất luôn là tiếng người nói; video mẫu tắt tiếng.
      ===================================================================== */
   var layoutState={ mode:"corner", corner:"bc", shape:"circle", split:"s169", swap:false, keyMode:"ai" };
+  /* Ảnh bìa đầu video: ảnh người dùng chọn, hiện COVER_MS ở đầu bản XUẤT.
+     Chỉ tác động lúc xuất file — video gốc và phần xem trước không đổi. */
+  var coverImg=null, COVER_MS=1000;
+  (function initCover(){
+    var pick=$("coverPickBtn"), input=$("coverInput"), wrap=$("coverPreviewWrap"), img=$("coverPreview"), rm=$("coverRemoveBtn");
+    if(!pick || !input) return;
+    pick.addEventListener("click", function(){ input.click(); });
+    input.addEventListener("change", function(){
+      var f=input.files && input.files[0]; if(!f) return;
+      var url=URL.createObjectURL(f);
+      var im=new Image();
+      im.onload=function(){ coverImg=im; img.src=url; wrap.hidden=false; toast("Đã chọn ảnh bìa — khi xuất, ảnh sẽ hiện ở 1 giây đầu của video"); };
+      im.onerror=function(){ URL.revokeObjectURL(url); toast("Ảnh này không mở được — chị chọn ảnh khác nhé"); };
+      im.src=url;
+      input.value="";
+    });
+    if(rm) rm.addEventListener("click", function(){ coverImg=null; wrap.hidden=true; img.removeAttribute("src"); toast("Đã bỏ ảnh bìa — video xuất ra sẽ không có ảnh bìa ở đầu"); });
+  })();
   var layoutSampleBlob=null, layoutSampleUrl=null;
   function layoutActive(){
     return $("layoutEnable").checked && !!layoutSampleBlob;
@@ -4120,6 +4149,7 @@
     }
     var pipCanvas=document.createElement("canvas"), pipCtx=pipCanvas.getContext("2d",{willReadFrequently:true});
     var range=clipRange();
+    var coverSnap=coverImg, coverPhase=!!coverSnap, coverTimer=null;
     var actx=null, rec=null, outChunks=[], raf=null, done=false;
     var pumpTimer=null, lastDrawAt=0, expStarted=false, expDeadline=0;
 
@@ -4127,6 +4157,7 @@
       if(done) return; done=true;
       if(raf) cancelAnimationFrame(raf);
       if(pumpTimer){ clearInterval(pumpTimer); pumpTimer=null; }
+      if(coverTimer){ clearInterval(coverTimer); coverTimer=null; }
       try{ v.pause(); }catch(e){}
       if(sv){ try{ sv.pause(); }catch(e){} }
       if(actx){ actx.close().catch(function(){}); }
@@ -4174,13 +4205,25 @@
         finish(true);
       };
       v.currentTime=range.start;
+      function drawCoverFrame(){
+        if(done || !coverSnap) return;
+        lastDrawAt=Date.now();
+        ctx.fillStyle="#000"; ctx.fillRect(0,0,W,H);
+        drawCover(ctx, coverSnap, coverSnap.naturalWidth, coverSnap.naturalHeight, 0, 0, W, H);
+      }
+      function beginContent(){
+        if(done) return;
+        coverPhase=false;
+        if(coverTimer){ clearInterval(coverTimer); coverTimer=null; }
+        if(sv){ try{ sv.currentTime=0; var sp=sv.play(); if(sp && sp.catch) sp.catch(function(){}); }catch(e){} }
+        v.play().catch(function(){ finish(false); });
+        draw();
+      }
       function startExport(){
         if(expStarted || done) return; expStarted=true;
         rec.start(250);
-        if(sv){ try{ sv.currentTime=0; var sp=sv.play(); if(sp && sp.catch) sp.catch(function(){}); }catch(e){} }
-        v.play().catch(function(){ finish(false); });
         lastDrawAt=Date.now();
-        expDeadline=Date.now()+Math.max(15000, range.dur*1000+25000);
+        expDeadline=Date.now()+Math.max(15000, range.dur*1000+25000)+(coverPhase?COVER_MS:0);
         // Máy bơm khung độc lập: nhịp vẽ theo màn hình mà đứng (cửa sổ bị che,
         // chuyển app, tiết kiệm pin) thì vòng hẹn giờ này tự gọi draw() để bản
         // xuất chạy tiếp; quá hạn an toàn thì chốt file ở phần đã xử lý xong.
@@ -4192,7 +4235,15 @@
             try{ rec.stop(); }catch(e){}
           }
         },200);
-        draw();
+        if(coverPhase){
+          // Giai đoạn bìa: máy ghi chạy nhưng video chính chưa phát — 1 giây
+          // đầu của file xuất là ảnh bìa (tiếng im lặng), phụ đề vẫn tính
+          // theo thời gian của video chính nên không lệch.
+          status.textContent="Đang chèn ảnh bìa vào 1 giây đầu video…";
+          drawCoverFrame();
+          coverTimer=setInterval(drawCoverFrame, 100);
+          setTimeout(beginContent, COVER_MS);
+        } else beginContent();
       }
       v.addEventListener("seeked", function onSeek(){
         v.removeEventListener("seeked", onSeek);
@@ -4205,6 +4256,7 @@
 
     function draw(){
       if(done) return;
+      if(coverPhase){ drawCoverFrame(); return; }
       lastDrawAt=Date.now();
       var t=v.currentTime-range.start;
       if(v.ended || v.currentTime>=range.end){ if(rec&&rec.state!=="inactive") rec.stop(); return; }
