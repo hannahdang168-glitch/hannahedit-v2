@@ -827,11 +827,16 @@
             <span class="sample-name" id="v2SampleName">Chưa có video mẫu — hãy tải lên một video.</span>
             <button class="mini-btn" id="v2SampleRemove" type="button" hidden>Bỏ video mẫu</button>
           </div>
+          <div class="v2rec-pickrow" id="v2SampleCtl" hidden>
+            <button class="mini-btn" id="v2SamplePlayBtn" type="button">▶ Phát video mẫu</button>
+            <button class="mini-btn" id="v2SampleRestart" type="button">↺ Về đầu</button>
+            <span class="sample-name" id="v2SampleTime">Video mẫu đang dừng ở đầu — bấm Phát để xem thử, căn chỉnh trước khi quay.</span>
+          </div>
           <div class="seg" id="v2LayoutSeg" role="group" aria-label="Chọn bố cục ghép khi quay">
             <button type="button" data-v2layout="pip" class="sel">Kiểu 1 · Mẫu lớn, camera ô vuông góc dưới–phải</button>
             <button type="button" data-v2layout="split">Kiểu 2 · Chia đôi: mẫu trên, camera dưới</button>
           </div>
-          <p class="fx-note" style="margin-top:10px">Video mẫu <b>tự tắt tiếng</b> và <b>tự phát lặp</b> nếu ngắn hơn đoạn quay; chỉ tiếng của chị vào video. Bấm <b>Quay</b> là video mẫu chạy cùng lượt ghi, bấm <b>Dừng</b> là dừng cùng. Ô camera giữ nguyên nền của chị (không tách nền).</p>
+          <p class="fx-note" style="margin-top:10px">Video mẫu nạp xong sẽ <b>dừng ở đầu</b> (không tự chạy trước) — chị bấm <b>▶ Phát</b> để xem thử, <b>↺ Về đầu</b> để căn lại. Khi bấm <b>Quay</b>, video mẫu <b>tự chạy lại từ đầu</b> cùng lúc với lượt ghi nên luôn khớp; bấm <b>Dừng</b> là dừng cùng. Video mẫu <b>tự tắt tiếng</b> và <b>tự phát lặp</b> nếu ngắn hơn đoạn quay; chỉ tiếng của chị vào video. Ô camera giữ nguyên nền của chị (không tách nền).</p>
         </div>
       </div>
 
@@ -3040,17 +3045,38 @@
     }
   }
   function v2PlaySample(){ if(v2SampleEl && v2SampleReady){ var pr=v2SampleEl.play(); if(pr && pr.catch) pr.catch(function(){}); } }
+  // Chạy video mẫu LẠI TỪ ĐẦU — dùng đúng lúc bắt đầu ghi để hai hình khớp nhau.
+  function v2RestartSample(){ if(!v2SampleEl || !v2SampleReady) return; try{ v2SampleEl.currentTime=0; }catch(e){} v2PlaySample(); }
   function v2PauseSample(){ if(v2SampleEl){ try{ v2SampleEl.pause(); }catch(e){} } }
   (function initV2Rec(){
     var enable=$("v2RecEnable"), body=$("v2RecBody"), pick=$("v2SamplePick"),
         input=$("v2SampleInput"), nameEl=$("v2SampleName"), removeBtn=$("v2SampleRemove"),
-        seg=$("v2LayoutSeg");
+        seg=$("v2LayoutSeg"), ctl=$("v2SampleCtl"), playBtn=$("v2SamplePlayBtn"),
+        restartBtn=$("v2SampleRestart"), timeEl=$("v2SampleTime");
     if(!enable || !input || !v2SampleEl) return;
     v2SampleEl.muted=true; v2SampleEl.loop=true;
     enable.addEventListener("change", function(){
       body.hidden=!enable.checked;
-      if(enable.checked && v2SampleReady) v2PlaySample();
+      // Bật tính năng: video mẫu vẫn DỪNG ở vị trí hiện tại — chị chủ động bấm
+      // Phát xem thử; chỉ khi bấm Quay nó mới tự chạy lại từ đầu cho khớp.
       if(!enable.checked) v2PauseSample();
+    });
+    function syncPlayBtn(){
+      if(playBtn) playBtn.textContent = (v2SampleEl && !v2SampleEl.paused) ? "⏸ Dừng video mẫu" : "▶ Phát video mẫu";
+      if(timeEl && v2SampleReady) timeEl.textContent="Video mẫu: "+fmt2(v2SampleEl.currentTime||0)+" / "+fmt2(v2SampleEl.duration||0)+((v2SampleEl.paused)?" — đang dừng":" — đang chạy");
+    }
+    v2SampleEl.addEventListener("play", syncPlayBtn);
+    v2SampleEl.addEventListener("pause", syncPlayBtn);
+    v2SampleEl.addEventListener("timeupdate", syncPlayBtn);
+    v2SampleEl.addEventListener("loadedmetadata", syncPlayBtn);
+    if(playBtn) playBtn.addEventListener("click", function(){
+      if(!v2SampleReady) return;
+      if(v2SampleEl.paused) v2PlaySample(); else v2PauseSample();
+    });
+    if(restartBtn) restartBtn.addEventListener("click", function(){
+      if(!v2SampleReady) return;
+      try{ v2SampleEl.currentTime=0; }catch(e){}
+      syncPlayBtn();
     });
     pick.addEventListener("click", function(){ input.click(); });
     input.addEventListener("change", function(){
@@ -3064,8 +3090,12 @@
       removeBtn.hidden=false;
       v2SampleEl.onloadeddata=function(){
         v2SampleReady=true;
-        if(v2Enabled()) v2PlaySample();
-        toast("Đã nạp video mẫu — bố cục ghép hiện ngay trên khung xem trước");
+        // KHÔNG tự phát nữa: dừng ở đầu để chị căn chỉnh; bấm Quay mới chạy lại từ đầu.
+        v2PauseSample();
+        try{ v2SampleEl.currentTime=0; }catch(e){}
+        if(ctl) ctl.hidden=false;
+        syncPlayBtn();
+        toast("Đã nạp video mẫu — đang dừng ở đầu. Bấm Quay là video mẫu tự chạy lại từ đầu cho khớp");
       };
       input.value="";
     });
@@ -3077,6 +3107,7 @@
       v2SampleEl.removeAttribute("src"); v2SampleEl.load();
       nameEl.textContent="Chưa có video mẫu — hãy tải lên một video.";
       removeBtn.hidden=true;
+      if(ctl) ctl.hidden=true;
     });
     seg.addEventListener("click", function(e){
       var b=e.target.closest("button[data-v2layout]"); if(!b) return;
@@ -3171,7 +3202,7 @@
     recorder.ondataavailable=function(e){ if(e.data && e.data.size) chunks.push(e.data); };
     recorder.onstop=onRecStop;
     recorder.start(250);
-    if(v2RecActive()) v2PlaySample(); // V2: video mẫu chạy cùng lượt ghi (đã tắt tiếng, tự lặp)
+    if(v2RecActive()) v2RestartSample(); // V2: video mẫu chạy LẠI TỪ ĐẦU cùng lúc bắt đầu ghi cho khớp hai hình
     recStart=Date.now();
     recBtn.classList.add("recording");
     recChip.hidden=false;
