@@ -2766,7 +2766,10 @@
   var personCanvas=document.createElement("canvas"), personCtx=personCanvas.getContext("2d");
   var personCutCanvas=document.createElement("canvas"), personCutCtx=personCutCanvas.getContext("2d");
   var SEG_CDN="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/";
-  var SEG_FRESH_MS=150;   // mask quá tuổi này = cũ: hiện nền thật, không ghép
+  var SEG_FRESH_MS=600;   // mask quá tuổi này = cũ: hiện nền thật, không ghép.
+  // 600ms (trước là 150ms): máy tầm trung chạy tách nền mất 200–500ms/lượt,
+  // hạn 150ms làm mask "hết hạn" liên tục -> phông nền hiện vài giây rồi tự
+  // tắt (lỗi chị báo 07/12). 600ms vẫn đủ ngắn để hình không lệch đáng kể.
 
   function bgWanted(){ return bgMode!=="orig"; }
   // Mask chỉ được dùng khi còn TƯƠI (vừa trả về trong vòng SEG_FRESH_MS).
@@ -2823,6 +2826,7 @@
         segMaskCtx.restore();
         segLastOk=performance.now();   // đóng dấu thời gian: mask này chỉ được ghép khi còn tươi
         segEverMask=true;
+        segErrCount=0;   // chạy được là xóa lỗi dồn — lỗi vặt rải rác không cộng thành tắt hẳn bộ tách nền
         if(!segHasMask){ segHasMask=true; setBgStatus("Đã tách được người khỏi nền — phông nền mới đang áp dụng."); }
       }
     }catch(e){ /* mask lỗi một khung thì bỏ qua — khung đó hiện nền thật nhờ cơ chế hạn dùng mask */ }
@@ -2843,14 +2847,19 @@
   function segPump(){
     if(!bgWanted() || segFailed) return;
     if(!segEngine){ ensureSegmentation(); return; }
-    if(perfTier>=2) return;
     var now=performance.now();
     if(segBusy){
-      // Watchdog: một lượt inference treo quá 600ms thì thả khoá để gửi
+      // Watchdog: một lượt inference treo quá 1200ms thì thả khoá để gửi
       // lượt mới — tránh kẹt vĩnh viễn ở trạng thái không có mask tươi.
-      if(now-segLastSend>600) segBusy=false; else return;
+      // (1200ms thay cho 600ms: máy chậm chạy một lượt có thể ~700ms, thả
+      // khoá sớm quá sẽ gửi 2 lượt chồng nhau gây lỗi dây chuyền.)
+      if(now-segLastSend>1200) segBusy=false; else return;
     }
-    if(now-segLastSend<80) return;
+    // Máy yếu (perfTier cao) thì bơm THƯA hơn chứ KHÔNG tắt hẳn: trước đây
+    // perfTier>=2 là ngừng bơm -> mask hết hạn -> phông nền tự tắt sau vài
+    // giây dù chị không bấm gì (lỗi chị báo 07/12).
+    var minGap = perfTier>=2 ? 300 : 80;
+    if(now-segLastSend<minGap) return;
     var W=stageCanvas.width, H=stageCanvas.height;
     if(!W || !H || !personCanvas.width) return;
     var sw=480, sh=Math.max(2, Math.round(480*H/W));
@@ -4010,7 +4019,7 @@
      Bộ AI chỉ nạp lười từ CDN ở lần xuất đầu tiên chọn cách AI; lỗi tải
      hoặc lỗi chạy liên tục thì lần xuất đó tự lùi về người nguyên khung.
      ===================================================================== */
-  var EXP_SEG_FRESH_MS=150;
+  var EXP_SEG_FRESH_MS=600;   // khớp với SEG_FRESH_MS ở màn hình quay (150ms làm nền tự tắt trên máy chậm)
   var expSeg={ engine:null, loading:false, failed:false, busy:false, lastSend:0, lastOk:0, hasMask:false, err:0 };
   expSeg.small=document.createElement("canvas"); expSeg.sctx=expSeg.small.getContext("2d");
   expSeg.mask=document.createElement("canvas"); expSeg.mctx=expSeg.mask.getContext("2d");
